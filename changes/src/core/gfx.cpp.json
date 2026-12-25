@@ -1,0 +1,39 @@
+[
+  {
+    "start": 55,
+    "remove": 1,
+    "insert": [
+      "void fill(Canvas &c, uint16_t color) {\n",
+      "    if(!color && c.cx0==0 && c.cy0==0 && c.cx1==W && c.cy1==H)\n",
+      "        __builtin_memset(c.px,0,W*H*sizeof(*c.px));\n",
+      "    else fill_rect(c, 0, 0, W, H, color);\n",
+      "}\n"
+    ]
+  },
+  {
+    "start": 464,
+    "remove": 0,
+    "insert": [
+      "    // The next frame always starts from a full redraw. Swap in place on\n",
+      "    // device, retaining the out-of-place path used by the desktop preview.\n",
+      "    if(src==dst && mode){\n",
+      "        if(mode==2){\n",
+      "            uint16_t row[W];\n",
+      "            for(int y=0;y<H/2;y++){\n",
+      "                auto a=dst+y*W,b=dst+(H-1-y)*W;\n",
+      "                memcpy(row,a,sizeof(row));memcpy(a,b,sizeof(row));memcpy(b,row,sizeof(row));\n",
+      "            }\n",
+      "        }else{\n",
+      "            const int length=mode==1?W:W*H;\n",
+      "            for(int i=0;i<W*H;i+=length){\n",
+      "                for(int x=0;x<length/2;x++){\n",
+      "                    auto& a=dst[i+x];auto& b=dst[i+length-1-x];\n",
+      "                    uint16_t tmp=a;a=b;b=tmp;\n",
+      "                }\n",
+      "            }\n",
+      "        }\n",
+      "        return;\n",
+      "    }\n"
+    ]
+  }
+]

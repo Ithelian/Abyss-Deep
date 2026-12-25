@@ -1,0 +1,87 @@
+[
+  {
+    "start": 1,
+    "remove": 0,
+    "insert": [
+      "#include \"tiles.h\"\n",
+      "static TileTransfer transfer;\n",
+      "unsigned display_pixels(){return transfer.lastPixels;}\n"
+    ]
+  },
+  {
+    "start": 3,
+    "remove": 0,
+    "insert": [
+      "#include <new>\n",
+      "#include <esp_heap_caps.h>\n",
+      "#include <freertos/semphr.h>\n"
+    ]
+  },
+  {
+    "start": 44,
+    "remove": 5,
+    "insert": [
+      "\n",
+      "// One producer, one SPI owner. The idle semaphore transfers ownership\n",
+      "// of both the packed pixels and the completion record back to the renderer.\n",
+      "static ScreenPacket* packet=nullptr;\n",
+      "static SemaphoreHandle_t idle=nullptr;\n",
+      "static TaskHandle_t writer=nullptr;\n",
+      "static ScreenReceipt receipt{};\n",
+      "static void sendWindow(int x,int y,int w,int h,const uint16_t* pixels){\n",
+      "    s_gfx->draw16bitRGBBitmap(x,y,const_cast<uint16_t*>(pixels),w,h);\n"
+    ]
+  },
+  {
+    "start": 50,
+    "remove": 0,
+    "insert": [
+      "static void screenTask(void*){\n",
+      "    for(;;){\n",
+      "        ulTaskNotifyTake(pdTRUE,portMAX_DELAY);\n",
+      "        uint32_t start=micros();\n",
+      "        packet->transmit(sendWindow);\n",
+      "        receipt.finished=micros();\n",
+      "        receipt.duration=receipt.finished-start;\n",
+      "        if((receipt.number++ & 63)==0)receipt.lowStack=uxTaskGetStackHighWaterMark(nullptr);\n",
+      "        bool saturated=receipt.duration>=30000;\n",
+      "        xSemaphoreGive(idle);\n",
+      "        // Full screen ASCII and transitions must leave time for idle/network.\n",
+      "        if(saturated)vTaskDelay(1);\n",
+      "    }\n",
+      "}\n",
+      "bool display_start_worker(){\n",
+      "    if(writer)return true;\n",
+      "    void* mem=heap_caps_malloc(sizeof(ScreenPacket),MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);\n",
+      "    if(!mem)return false;\n",
+      "    packet=new(mem) ScreenPacket;\n",
+      "    idle=xSemaphoreCreateBinary();\n",
+      "    if(idle && xTaskCreatePinnedToCore(screenTask,\"screen\",4096,nullptr,2,&writer,0)==pdPASS){\n",
+      "        xSemaphoreGive(idle);\n",
+      "        return true;\n",
+      "    }\n",
+      "    if(idle)vSemaphoreDelete(idle);\n",
+      "    idle=nullptr;\n",
+      "    heap_caps_free(packet);\n",
+      "    packet=nullptr;\n",
+      "    writer=nullptr;\n",
+      "    return false;\n",
+      "}\n",
+      "ScreenReceipt display_submit(const uint16_t *pixels){\n",
+      "    if(!writer){\n",
+      "        uint32_t start=micros();\n",
+      "        transfer.push(pixels,sendWindow);\n",
+      "        receipt.finished=micros();\n",
+      "        receipt.duration=receipt.finished-start;\n",
+      "        ++receipt.number;\n",
+      "        return receipt;\n",
+      "    }\n",
+      "    xSemaphoreTake(idle,portMAX_DELAY);\n",
+      "    ScreenReceipt prev=receipt;\n",
+      "    packet->capture(transfer,pixels);\n",
+      "    xTaskNotifyGive(writer);\n",
+      "    return prev;\n",
+      "}\n"
+    ]
+  }
+]

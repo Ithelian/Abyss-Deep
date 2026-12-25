@@ -1,0 +1,14 @@
+[
+  {
+    "start": 12,
+    "remove": 1,
+    "insert": [
+      "constexpr const char *kFwVersion = \"1.2.3-abyss.12\";\n"
+    ]
+  },
+  {
+    "start": 22,
+    "remove": 4,
+    "insert": []
+  }
+]

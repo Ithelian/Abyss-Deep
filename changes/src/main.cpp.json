@@ -1,0 +1,622 @@
+[
+  {
+    "start": 1,
+    "remove": 1,
+    "insert": [
+      "// 双击棱镜喂食；左右倾斜切页（鱼缸 / 状态 / 天气 / 时间 / 电量）；按住鱼缸可摸鱼；\n"
+    ]
+  },
+  {
+    "start": 5,
+    "remove": 0,
+    "insert": [
+      "#include <new>\n"
+    ]
+  },
+  {
+    "start": 11,
+    "remove": 0,
+    "insert": [
+      "#include <sys/time.h>\n"
+    ]
+  },
+  {
+    "start": 22,
+    "remove": 1,
+    "insert": [
+      "#include \"core/tank.h\"\n"
+    ]
+  },
+  {
+    "start": 26,
+    "remove": 0,
+    "insert": [
+      "namespace tank { void profile_draw(gfx::Canvas&); }\n"
+    ]
+  },
+  {
+    "start": 28,
+    "remove": 1,
+    "insert": []
+  },
+  {
+    "start": 39,
+    "remove": 1,
+    "insert": []
+  },
+  {
+    "start": 43,
+    "remove": 0,
+    "insert": [
+      "// The gallery never occupies a resident slot or overwrites its NVS data.\n",
+      "tank::Tank* s_gallery=nullptr;\n",
+      "int s_scene=-1;\n",
+      "// Temporary residents live in the gallery allocation, never in the saved tank.\n",
+      "bool testing=false;\n",
+      "uint32_t benchStart=0;\n",
+      "void inspect(int scene){\n",
+      "    testing=false;\n",
+      "    if(scene<0){s_scene=-1;return;}\n",
+      "    if(scene>tank::INSPECTIONS)return;\n",
+      "    if(!s_gallery){\n",
+      "        void* mem=heap_caps_malloc(sizeof(tank::Tank),MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);\n",
+      "        if(!mem){Serial.println(\"[gallery] no PSRAM\");return;}\n",
+      "        s_gallery=new(mem) tank::Tank{};\n",
+      "    }\n",
+      "    s_tank.clear_cursor();\n",
+      "    s_gallery->begin_abyss(scene);\n",
+      "    s_scene=scene;\n",
+      "}\n"
+    ]
+  },
+  {
+    "start": 70,
+    "remove": 7,
+    "insert": [
+      "// USB-only load test. Never publish test data to the tank, network or NVS.\n",
+      "bool previewLoad=false;\n",
+      "uint32_t previewStart=0;\n"
+    ]
+  },
+  {
+    "start": 103,
+    "remove": 1,
+    "insert": [
+      "void goto_page(int p, int dir) {\n"
+    ]
+  },
+  {
+    "start": 105,
+    "remove": 0,
+    "insert": [
+      "    if(p!=pages::PAGE_TANK)inspect(-1);\n"
+    ]
+  },
+  {
+    "start": 106,
+    "remove": 5,
+    "insert": [
+      "    previewLoad=false;\n",
+      "    s_toast.active=false;\n"
+    ]
+  },
+  {
+    "start": 112,
+    "remove": 1,
+    "insert": []
+  },
+  {
+    "start": 114,
+    "remove": 1,
+    "insert": []
+  },
+  {
+    "start": 154,
+    "remove": 6,
+    "insert": [
+      "void load_tank() {\n",
+      "    inspect(-1);\n",
+      "    s_saved_epoch=0;\n",
+      "    s_have_save=tank_store_load(s_saved,&s_saved_epoch);\n",
+      "    s_starve_done=false;\n",
+      "    s_tank.begin_abyss(-1,s_have_save?&s_saved:nullptr);\n",
+      "    if(s_cfg.garden)s_tank.rescape();\n",
+      "    s_info.status_fish=0;\n"
+    ]
+  },
+  {
+    "start": 165,
+    "remove": 1,
+    "insert": [
+      "    tank_store_save(ts,s_last_epoch ? s_last_epoch : s_saved_epoch);\n"
+    ]
+  },
+  {
+    "start": 168,
+    "remove": 0,
+    "insert": [
+      "\n",
+      "\n",
+      "void change_scene(){\n",
+      "    inspect(-1);\n",
+      "    s_tank.rescape();\n",
+      "    s_cfg.garden=s_tank.garden();\n",
+      "    settings_save(s_cfg);\n",
+      "}\n",
+      "\n",
+      "void pass_whale(){\n",
+      "    inspect(-1);\n",
+      "    if(s_page!=pages::PAGE_TANK)goto_page(pages::PAGE_TANK,1);\n",
+      "    s_tank.call_whale();\n",
+      "}\n",
+      "\n"
+    ]
+  },
+  {
+    "start": 196,
+    "remove": 6,
+    "insert": [
+      "void update_clock(){\n"
+    ]
+  },
+  {
+    "start": 203,
+    "remove": 1,
+    "insert": [
+      "        timeval wall{};\n",
+      "        gettimeofday(&wall,nullptr);\n",
+      "        const time_t t = wall.tv_sec;\n",
+      "        s_info.subsecond=wall.tv_usec*.000001f;\n",
+      "        static time_t lastSecond=0;\n",
+      "        if(t==lastSecond)return;\n",
+      "        lastSecond=t;\n"
+    ]
+  },
+  {
+    "start": 216,
+    "remove": 0,
+    "insert": [
+      "}\n",
+      "\n",
+      "void update_info(uint32_t now) {\n",
+      "    if (s_last_info_t != 0 && now - s_last_info_t < 200) return;\n",
+      "    s_last_info_t = now;\n",
+      "    s_net = net_status();\n",
+      "\n",
+      "    s_info.time_ok = s_net.time_ok;\n",
+      "    update_clock();\n"
+    ]
+  },
+  {
+    "start": 243,
+    "remove": 1,
+    "insert": []
+  },
+  {
+    "start": 278,
+    "remove": 1,
+    "insert": [
+      "    sn.gallery=s_scene>=0;\n",
+      "    sn.garden=s_tank.garden();\n",
+      "    sn.whale=s_tank.whale_active();\n"
+    ]
+  },
+  {
+    "start": 296,
+    "remove": 0,
+    "insert": [
+      "void toggle_gallery(){\n",
+      "    if(s_page!=pages::PAGE_TANK)goto_page(pages::PAGE_TANK,1);\n",
+      "    inspect(s_scene<0?0:-1);\n",
+      "}\n"
+    ]
+  },
+  {
+    "start": 303,
+    "remove": 0,
+    "insert": [
+      "                inspect(-1);\n"
+    ]
+  },
+  {
+    "start": 304,
+    "remove": 1,
+    "insert": [
+      "                if (s_page != pages::PAGE_TANK) goto_page(pages::PAGE_TANK, -1);\n"
+    ]
+  },
+  {
+    "start": 307,
+    "remove": 2,
+    "insert": [
+      "            case NCMD_PAGE_NEXT: goto_page(s_page + 1, +1); break;\n",
+      "            case NCMD_PAGE_PREV: goto_page(s_page - 1, -1); break;\n"
+    ]
+  },
+  {
+    "start": 310,
+    "remove": 1,
+    "insert": [
+      "                goto_page(m.v, m.v >= (int)s_page ? +1 : -1);\n"
+    ]
+  },
+  {
+    "start": 324,
+    "remove": 1,
+    "insert": [
+      "                const int sp=m.v;\n",
+      "                if(sp < -1 || sp >= tank::SPECIES_LIMIT)break;\n"
+    ]
+  },
+  {
+    "start": 343,
+    "remove": 1,
+    "insert": [
+      "                const int sp=m.v;\n",
+      "                if(sp < -1 || sp >= tank::SPECIES_LIMIT)break;\n"
+    ]
+  },
+  {
+    "start": 362,
+    "remove": 0,
+    "insert": [
+      "            case NCMD_GALLERY: toggle_gallery();break;\n",
+      "            case NCMD_WHALE: pass_whale(); break;\n"
+    ]
+  },
+  {
+    "start": 363,
+    "remove": 1,
+    "insert": [
+      "                change_scene();\n"
+    ]
+  },
+  {
+    "start": 387,
+    "remove": 1,
+    "insert": []
+  },
+  {
+    "start": 401,
+    "remove": 1,
+    "insert": []
+  },
+  {
+    "start": 449,
+    "remove": 1,
+    "insert": []
+  },
+  {
+    "start": 454,
+    "remove": 7,
+    "insert": []
+  },
+  {
+    "start": 469,
+    "remove": 1,
+    "insert": [
+      "            } else if (s_page == pages::PAGE_TANK && s_scene<0 &&\n"
+    ]
+  },
+  {
+    "start": 483,
+    "remove": 4,
+    "insert": []
+  },
+  {
+    "start": 497,
+    "remove": 1,
+    "insert": [
+      "            goto_page(s_page + dir, dir);\n",
+      "            return;\n",
+      "        }\n",
+      "        if(s_page==pages::PAGE_TANK && s_scene>=0){\n",
+      "            s_touch.pend=false;\n",
+      "            if(!s_touch.moved && dur<=kTapMaxMs){\n",
+      "                inspect(s_scene==0?tank::gridScene[(s_touch.x>=120)+2*(s_touch.y>=120)]:0);\n",
+      "            }else if(sy>=62 && sy>2*sx)inspect(-1);\n",
+      "            return;\n",
+      "        }\n",
+      "        if(s_page==pages::PAGE_TANK && dur<=430 && sy>=62 && sy>2*sx){\n",
+      "            s_touch.pend=false;\n",
+      "            if(ady<0)change_scene(); else pass_whale();\n"
+    ]
+  },
+  {
+    "start": 502,
+    "remove": 0,
+    "insert": [
+      "                // Only consume a portrait tap after ruling out a page swipe.\n",
+      "                if(s_page==pages::PAGE_STATUS && s_tank.fish_count()>1){\n",
+      "                    const int h=pages::status_btn_hit(s_touch.x0,s_touch.y0);\n",
+      "                    if(h){s_touch.pend=false; status_fish_step(h); return;}\n",
+      "                }\n"
+    ]
+  },
+  {
+    "start": 504,
+    "remove": 1,
+    "insert": [
+      "                goto_page(pages::PAGE_TANK, -1);\n"
+    ]
+  },
+  {
+    "start": 523,
+    "remove": 1,
+    "insert": [
+      "    // 单击超时：判定为单击（鱼缸页里用于吓鱼）\n"
+    ]
+  },
+  {
+    "start": 555,
+    "remove": 1,
+    "insert": [
+      "            if (s_page != pages::PAGE_TANK) goto_page(pages::PAGE_TANK, -1);\n"
+    ]
+  },
+  {
+    "start": 570,
+    "remove": 1,
+    "insert": [
+      "        goto_page(s_page + 1, +1);\n"
+    ]
+  },
+  {
+    "start": 640,
+    "remove": 1,
+    "insert": [
+      "            goto_page(s_page + 1, +1);\n"
+    ]
+  },
+  {
+    "start": 645,
+    "remove": 1,
+    "insert": [
+      "            goto_page(s_page - 1, -1);\n"
+    ]
+  },
+  {
+    "start": 666,
+    "remove": 0,
+    "insert": [
+      "void bench(int count){\n",
+      "    if(count){\n",
+      "        if(s_page!=pages::PAGE_TANK)goto_page(pages::PAGE_TANK,1);\n",
+      "        inspect(0);\n",
+      "        if(!s_gallery)return;\n",
+      "        s_gallery->begin_abyss();\n",
+      "        while(s_gallery->fish_count()<count && s_gallery->add_fish()){}\n",
+      "        if(s_tank.garden())s_gallery->rescape();\n",
+      "        s_scene=-1;\n",
+      "        testing=true;\n",
+      "        benchStart=millis();\n",
+      "        Serial.print(\"[bench] temporary\");\n",
+      "        for(int i=0;i<s_gallery->fish_count();i++)Serial.printf(\" %s\",s_gallery->fish_name(i));\n",
+      "        Serial.println();\n",
+      "    }else if(testing){\n",
+      "        testing=false;\n",
+      "        Serial.println(\"[bench] restored\");\n",
+      "    }\n",
+      "}\n"
+    ]
+  },
+  {
+    "start": 669,
+    "remove": 0,
+    "insert": [
+      "        if(testing && (ch=='b'||ch=='B')){s_gallery->call_whale();continue;}\n",
+      "        if(testing && (ch=='e'||ch=='E')){s_gallery->rescape();continue;}\n",
+      "        if(testing && ch!='i' && ch!='\\r' && ch!='\\n')bench(false);\n"
+    ]
+  },
+  {
+    "start": 670,
+    "remove": 7,
+    "insert": [
+      "            case 'D':\n",
+      "                if(s_page>=pages::PAGE_WEATHER){\n",
+      "                    previewLoad=!previewLoad;\n",
+      "                    previewStart=millis();\n",
+      "                }\n",
+      "                break;\n",
+      "            case 'm': tank::profile_draw(s_canvas);Serial.println(\"[cost] done\");break;\n",
+      "            case 'j': bench(3);break;\n",
+      "            case 'l': bench(4);break;\n",
+      "            case 'u': bench(tank::Tank::MAX_FISH);break;\n",
+      "            case '0': bench(false);break;\n",
+      "            case '1': goto_page(pages::PAGE_TANK, -1); break;\n",
+      "            case '2': goto_page(pages::PAGE_STATUS, +1); break;\n",
+      "            case '3': goto_page(pages::PAGE_WEATHER, +1); break;\n",
+      "            case '4': goto_page(pages::PAGE_CLOCK, +1); break;\n",
+      "            case '5': goto_page(pages::PAGE_BATTERY, +1); break;\n",
+      "            case 'n': goto_page(s_page + 1, +1); break;\n",
+      "            case 'p': goto_page(s_page - 1, -1); break;\n",
+      "            case 'g': case 'G': toggle_gallery(); break;\n",
+      "            case '[': if(s_scene>=0)inspect(s_scene==0?tank::INSPECTIONS:s_scene-1);break;\n",
+      "            case ']': if(s_scene>=0)inspect(s_scene==tank::INSPECTIONS?0:s_scene+1);break;\n"
+    ]
+  },
+  {
+    "start": 678,
+    "remove": 0,
+    "insert": [
+      "                inspect(-1);\n"
+    ]
+  },
+  {
+    "start": 682,
+    "remove": 1,
+    "insert": []
+  },
+  {
+    "start": 691,
+    "remove": 0,
+    "insert": [
+      "                if(s_scene==1){pass_whale();break;}\n",
+      "                if(s_scene>0){\n",
+      "                    if(s_tank.add_fish(tank::newSpecies[s_scene-1])){inspect(-1);save_tank_now();}\n",
+      "                    break;\n",
+      "                }\n",
+      "                if(s_scene==0)break;\n"
+    ]
+  },
+  {
+    "start": 697,
+    "remove": 1,
+    "insert": [
+      "            case 'B': case 'b': pass_whale(); break;\n",
+      "            case 'E': case 'e': change_scene(); show_toast(\"换景完成\"); break;\n"
+    ]
+  },
+  {
+    "start": 706,
+    "remove": 3,
+    "insert": [
+      "                    \"命令: 1-5 切页 | n/p 下/上一页 | f 撒食 | x 画面翻转 | s 声音 | +/- 音量 | \"\n",
+      "                    \"v 音量查询 | w 搅水 | c 单击中间 | a/r 加/减鱼 | q 换水 | e 换景 | b 鲸游 | g 图鉴 | t IMU 调试 | \"\n",
+      "                    \"j/l/u 临时三四五只 | 0 返回 | i 状态 | h 帮助\");\n"
+    ]
+  },
+  {
+    "start": 740,
+    "remove": 1,
+    "insert": [
+      "\n"
+    ]
+  },
+  {
+    "start": 754,
+    "remove": 3,
+    "insert": [
+      "    if (!s_fb) {\n"
+    ]
+  },
+  {
+    "start": 766,
+    "remove": 4,
+    "insert": [
+      "    load_tank();\n"
+    ]
+  },
+  {
+    "start": 783,
+    "remove": 0,
+    "insert": [
+      "    Serial.printf(\"[display] %s worker=%d\\n\",cfg::kFwVersion,display_start_worker());\n"
+    ]
+  },
+  {
+    "start": 785,
+    "remove": 1,
+    "insert": [
+      "    Serial.println(\"命令: 1-5 切页 | n/p 下/上一页 | f 撒食 | x 画面翻转 | s 声音 | +/- 音量 | v 音量查询 | w 搅水 | c 单击中间 | a/r 加/减鱼 | q 换水 | e 换景 | b 鲸游 | g 图鉴 | t IMU 调试 | j/l/u 临时三四五只 | 0 返回 | i 状态 | h 帮助\");\n"
+    ]
+  },
+  {
+    "start": 812,
+    "remove": 1,
+    "insert": [
+      "    const uint32_t sim_start=micros();\n",
+      "    if(testing && (uint32_t(millis()-benchStart)>=150000 || s_page!=pages::PAGE_TANK))bench(false);\n",
+      "    auto& view=(testing || s_scene>=0) ? *s_gallery : s_tank;\n",
+      "    view.step(dt);\n",
+      "    const uint32_t render_start=micros();\n"
+    ]
+  },
+  {
+    "start": 816,
+    "remove": 13,
+    "insert": [
+      "    if(s_page==pages::PAGE_CLOCK)update_clock();\n",
+      "    if(previewLoad && uint32_t(rnow-previewStart)>=30000)previewLoad=false;\n",
+      "    auto screenInfo=s_info;\n",
+      "    if(previewLoad){\n",
+      "        const uint32_t ms=rnow-previewStart;\n",
+      "        screenInfo.time_ok=true;\n",
+      "        screenInfo.hour=21; screenInfo.min=37; screenInfo.sec=9+ms/1000;\n",
+      "        screenInfo.subsecond=(ms%1000)*.001f;\n",
+      "        screenInfo.year=2026; screenInfo.mon=12; screenInfo.day=24; screenInfo.wday=4;\n",
+      "        screenInfo.wx_ok=true; screenInfo.wx_is_day=false; screenInfo.wx_code=2;\n",
+      "        screenInfo.city=\"北京\"; screenInfo.wx_text=\"多云\"; screenInfo.wx_temp=7;\n",
+      "        screenInfo.wx_feels=5; screenInfo.wx_humidity=56; screenInfo.wx_wind=13;screenInfo.wx_age_min=3;\n",
+      "        screenInfo.bat_present=true; screenInfo.charging=false; screenInfo.bat_pct=80; screenInfo.bat_v=4.02f;\n"
+    ]
+  },
+  {
+    "start": 830,
+    "remove": 0,
+    "insert": [
+      "    pages::render_page(s_canvas,s_page,view,screenInfo,s_animT);\n",
+      "    if (s_page==pages::PAGE_TANK) s_toast.active=false;\n"
+    ]
+  },
+  {
+    "start": 844,
+    "remove": 4,
+    "insert": [
+      "    const uint32_t paint_done=micros();\n",
+      "    if(s_transform)gfx::transform_frame(s_fb,s_fb,s_transform);\n",
+      "    static uint32_t lastDone=0,doneCount=0,elapsed=0,gapMax=0,over40=0,handoff=0;\n",
+      "    const auto prior=display_submit(s_fb);\n",
+      "    handoff+=micros()-paint_done;\n",
+      "    if(prior.number && lastDone){\n",
+      "        uint32_t gap=prior.finished-lastDone;\n",
+      "        elapsed+=gap;\n",
+      "        gapMax=max(gapMax,gap);\n",
+      "        over40+=gap>40000;\n",
+      "        doneCount++;\n"
+    ]
+  },
+  {
+    "start": 849,
+    "remove": 1,
+    "insert": [
+      "    if(prior.number)lastDone=prior.finished;\n",
+      "    const uint32_t us=prior.duration;\n",
+      "    static uint32_t sim=0,render=0,render_max=0,work_max=0,miss=0,px_total=0;\n",
+      "    px_total+=display_pixels();\n",
+      "    sim+=render_start-sim_start;\n",
+      "    uint32_t draw=paint_done-render_start;\n",
+      "    render+=draw;\n",
+      "    if(draw>render_max)render_max=draw;\n",
+      "    const uint32_t work=micros()-sim_start;\n",
+      "    if(work>work_max)work_max=work;\n",
+      "    if(work>1000000/cfg::kFps)miss++;\n"
+    ]
+  },
+  {
+    "start": 911,
+    "remove": 1,
+    "insert": [
+      "                      view.fish_count(), (double)view.sat_avg());\n",
+      "        Serial.printf(\"[perf] sim=%u draw=%u peakDraw=%u peakWork=%u us slow=%u/%u internal=%uKB psram=%uKB stack=%u wait=%u merge=%u pixels=%u whale=%d garden=%d\\n\",\n",
+      "            unsigned(sim/frames),unsigned(render/frames),unsigned(render_max),unsigned(work_max),unsigned(miss),unsigned(frames),\n",
+      "            unsigned(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)/1024),unsigned(ESP.getFreePsram()/1024),\n",
+      "            unsigned(uxTaskGetStackHighWaterMark(nullptr)),tank::waitUs/frames,tank::mergeUs/frames,unsigned(px_total/frames),view.whale_active(),view.garden());\n",
+      "        net_log_http();\n",
+      "        Serial.printf(\"[lcd] fps=%.2f done=%u elapsed=%u gapMax=%u over40=%u handoff=%u stack=%u bench=%d fish=%d version=%s page=%s demo=%d wx=%d clock=%d bat=%d net=%d\\n\",\n",
+      "            elapsed?1e6*doneCount/elapsed:0.,unsigned(doneCount),unsigned(elapsed),unsigned(gapMax),\n",
+      "            unsigned(over40),unsigned(handoff/frames),unsigned(prior.lowStack),testing,view.fish_count(),cfg::kFwVersion,\n",
+      "            pages::page_key(s_page),previewLoad,s_info.wx_ok,s_info.time_ok,s_info.bat_present,s_info.net_mode);\n",
+      "        tank::waitUs=tank::mergeUs=0;\n",
+      "        doneCount=elapsed=gapMax=over40=handoff=0;\n",
+      "        sim=render=render_max=work_max=miss=px_total=0;\n"
+    ]
+  },
+  {
+    "start": 927,
+    "remove": 1,
+    "insert": [
+      "            // A sub-tick wake-up overrun should not shift every future frame.\n",
+      "            // Never attempt a burst after a long draw, a page transition or serial profiling.\n",
+      "            if(left < -2) next_frame = t;\n"
+    ]
+  },
+  {
+    "start": 936,
+    "remove": 0,
+    "insert": [
+      "                next_frame=t;\n"
+    ]
+  }
+]

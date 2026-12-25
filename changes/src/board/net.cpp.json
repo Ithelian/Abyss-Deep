@@ -1,0 +1,225 @@
+[
+  {
+    "start": 14,
+    "remove": 0,
+    "insert": [
+      "#include <atomic>\n"
+    ]
+  },
+  {
+    "start": 19,
+    "remove": 2,
+    "insert": [
+      "#include \"core/tank.h\"\n",
+      "\n"
+    ]
+  },
+  {
+    "start": 85,
+    "remove": 0,
+    "insert": [
+      "// Only the network task changes these diagnostics.\n",
+      "std::atomic<uint32_t> webLoads=0, webReads=0, webWrites=0, webBusy=0;\n",
+      "bool queueBusy=false;\n"
+    ]
+  },
+  {
+    "start": 86,
+    "remove": 1,
+    "insert": []
+  },
+  {
+    "start": 88,
+    "remove": 1,
+    "insert": [
+      "    queueBusy = !s_q || xQueueSend(s_q, &m, 0) != pdTRUE;\n",
+      "    if (queueBusy) ++webBusy;\n",
+      "    else ++webWrites;\n"
+    ]
+  },
+  {
+    "start": 135,
+    "remove": 0,
+    "insert": [
+      "}\n",
+      "\n",
+      "String jsonText(const String &input) {\n",
+      "    String out;\n",
+      "    for (size_t i=0; i<input.length(); ++i) {\n",
+      "        const char c=input[i];\n",
+      "        if (c=='\\\\' || c=='\"') out+='\\\\';\n",
+      "        out+=uint8_t(c)<32?' ':c;\n",
+      "    }\n",
+      "    return out;\n"
+    ]
+  },
+  {
+    "start": 191,
+    "remove": 3,
+    "insert": [
+      "        String esc = jsonText(items[i].ssid);\n"
+    ]
+  },
+  {
+    "start": 231,
+    "remove": 0,
+    "insert": [
+      "#include \"console_gz.inc\"\n",
+      "void handle_control() {\n",
+      "    ++webLoads;\n",
+      "    s_web->sendHeader(\"Content-Encoding\", \"gzip\");\n",
+      "    s_web->sendHeader(\"Cache-Control\", \"no-cache\");\n",
+      "    s_web->sendHeader(\"X-Content-Type-Options\", \"nosniff\");\n",
+      "    s_web->send_P(200, \"text/html; charset=utf-8\",\n",
+      "                  reinterpret_cast<const char*>(consoleGz), sizeof(consoleGz));\n",
+      "}\n",
+      "void handle_api();\n",
+      "void register_console() {\n",
+      "    s_web->on(\"/\", HTTP_GET, handle_control);\n",
+      "    s_web->on(\"/api\", handle_api);\n",
+      "    s_web->on(\"/scan\", HTTP_GET, handle_scan);\n",
+      "    s_web->on(\"/save\", HTTP_POST, handle_save);\n",
+      "    s_web->on(\"/favicon.ico\", [](){s_web->send(204);});\n",
+      "}\n",
+      "\n"
+    ]
+  },
+  {
+    "start": 248,
+    "remove": 3,
+    "insert": [
+      "    register_console();\n",
+      "    s_web->on(\"/setup\", handle_root);\n"
+    ]
+  },
+  {
+    "start": 257,
+    "remove": 1,
+    "insert": [
+      "    Serial.printf(\"[net] 配网热点 %s → http://%s/\\n\", name,\n"
+    ]
+  },
+  {
+    "start": 263,
+    "remove": 672,
+    "insert": []
+  },
+  {
+    "start": 936,
+    "remove": 0,
+    "insert": [
+      "    queueBusy = false;\n",
+      "    s_web->sendHeader(\"Cache-Control\", \"no-store\");\n"
+    ]
+  },
+  {
+    "start": 939,
+    "remove": 1,
+    "insert": [
+      "    if (cmd.isEmpty()) {\n",
+      "        ++webReads;\n",
+      "    } else if (cmd == \"feed\") {\n"
+    ]
+  },
+  {
+    "start": 952,
+    "remove": 1,
+    "insert": [
+      "        if(v < -1 || v>=tank::SPECIES_LIMIT){s_web->send(400,\"text/plain\",\"invalid species\");return;}\n",
+      "        const int sp=v;\n"
+    ]
+  },
+  {
+    "start": 957,
+    "remove": 1,
+    "insert": [
+      "        if(v < -1 || v>=tank::SPECIES_LIMIT){s_web->send(400,\"text/plain\",\"invalid species\");return;}\n",
+      "        const int sp=v;\n"
+    ]
+  },
+  {
+    "start": 963,
+    "remove": 0,
+    "insert": [
+      "    } else if(cmd==\"gallery\"){\n",
+      "        push_cmd(NCMD_GALLERY);\n",
+      "    } else if (cmd == \"whale\") {\n",
+      "        push_cmd(NCMD_WHALE);\n"
+    ]
+  },
+  {
+    "start": 977,
+    "remove": 2,
+    "insert": []
+  },
+  {
+    "start": 981,
+    "remove": 1,
+    "insert": [
+      "    } else if (cmd == \"resetwifi\" && s_web->method() == HTTP_POST) {\n"
+    ]
+  },
+  {
+    "start": 990,
+    "remove": 0,
+    "insert": [
+      "    } else {\n",
+      "        s_web->send(400, \"text/plain\", \"invalid command\");\n",
+      "        return;\n",
+      "    }\n",
+      "    if (queueBusy) {\n",
+      "        s_web->send(503, \"text/plain\", \"queue full\");\n",
+      "        return;\n",
+      "    }\n",
+      "    // The UI requests a fresh snapshot separately after the main task consumes commands.\n",
+      "    if (cmd.length() && s_web->method() == HTTP_POST) {\n",
+      "        s_web->send(200, \"application/json\", R\"({\"ok\":1})\");\n",
+      "        return;\n"
+    ]
+  },
+  {
+    "start": 1019,
+    "remove": 7,
+    "insert": [
+      "    String ssid_esc = mode==MODE_AP ? String(\"\") : jsonText(s_ssid);\n",
+      "    String city_esc = jsonText(s_city);\n"
+    ]
+  },
+  {
+    "start": 1053,
+    "remove": 2,
+    "insert": [
+      "    j += \",\\\"garden\\\":\";\n",
+      "    j += (int)sn.garden;\n",
+      "    j += \",\\\"gallery\\\":\";\n",
+      "    j += (int)sn.gallery;\n",
+      "    j += \",\\\"whale\\\":\";\n",
+      "    j += (int)sn.whale;\n"
+    ]
+  },
+  {
+    "start": 1115,
+    "remove": 1,
+    "insert": [
+      "    for (int sp = 0; sp < tank::SPECIES_LIMIT; sp++) {\n"
+    ]
+  },
+  {
+    "start": 1129,
+    "remove": 5,
+    "insert": [
+      "    register_console();\n"
+    ]
+  },
+  {
+    "start": 1385,
+    "remove": 0,
+    "insert": [
+      "\n",
+      "void net_log_http() {\n",
+      "    Serial.printf(\"[http] loads=%u polls=%u accepted=%u busy=%u\\n\",\n",
+      "                  unsigned(webLoads), unsigned(webReads), unsigned(webWrites), unsigned(webBusy));\n",
+      "}\n"
+    ]
+  }
+]

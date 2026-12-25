@@ -1,0 +1,15 @@
+[
+  {
+    "start": 7,
+    "remove": 2,
+    "insert": [
+      "\n",
+      "struct ScreenReceipt {\n",
+      "    uint32_t finished, duration, number, lowStack;\n",
+      "};\n",
+      "bool display_start_worker();\n",
+      "ScreenReceipt display_submit(const uint16_t *pixels);\n",
+      "unsigned display_pixels();\n"
+    ]
+  }
+]

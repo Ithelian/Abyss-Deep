@@ -1,0 +1,30 @@
+[
+  {
+    "start": 2,
+    "remove": 1,
+    "insert": []
+  },
+  {
+    "start": 16,
+    "remove": 0,
+    "insert": [
+      "build_src_filter = +<*> -<core/cartoon*.cpp> -<core/console_icons.cpp>\n"
+    ]
+  },
+  {
+    "start": 17,
+    "remove": 0,
+    "insert": [
+      "    -DTANK_NO_CARTOON\n",
+      "    -DABYSS_DEVICE\n"
+    ]
+  },
+  {
+    "start": 30,
+    "remove": 0,
+    "insert": [
+      "; Match the custom otadata partition (0xe000 belongs to nvs here).\n",
+      "board_upload.arduino.boot_app0 = 0xf000\n"
+    ]
+  }
+]

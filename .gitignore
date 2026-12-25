@@ -1,0 +1,38 @@
+# Locally assembled upstream tree and build outputs
+/Firmware/
+/build/
+**/.pio/
+**/.venv/
+**/__pycache__/
+**/build-preview/
+**/build-ui/
+*.py[cod]
+.DS_Store
+._*
+.vscode/
+.idea/
+*.log
+# Private settings, devices and dumps
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.bin
+*.elf
+*.map
+*.uf2
+*.nvs
+*.dmp
+**/Private-Backups/
+**/本地备份/
+**/*NVS备份*/
+**/*backup*/
+**/secrets.h
+**/credentials.*
+# Local developer archives
+*.zip
+*.tar.gz
+*.app/
+*.dmg
+*.command

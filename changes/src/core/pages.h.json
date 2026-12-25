@@ -1,0 +1,33 @@
+[
+  {
+    "start": 1,
+    "remove": 1,
+    "insert": [
+      "// 信息页：天气 / 时间 / 电量，状态与 toast 浮层。\n"
+    ]
+  },
+  {
+    "start": 4,
+    "remove": 1,
+    "insert": [
+      "#include \"tank.h\"\n"
+    ]
+  },
+  {
+    "start": 19,
+    "remove": 0,
+    "insert": [
+      "    float subsecond = 0;\n"
+    ]
+  },
+  {
+    "start": 46,
+    "remove": 1,
+    "insert": []
+  },
+  {
+    "start": 61,
+    "remove": 3,
+    "insert": []
+  }
+]

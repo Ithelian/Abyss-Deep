@@ -1,0 +1,237 @@
+[
+  {
+    "start": 1,
+    "remove": 1,
+    "insert": [
+      "// 幽光深海鱼缸引擎：行为模型移植自\n"
+    ]
+  },
+  {
+    "start": 9,
+    "remove": 0,
+    "insert": [
+      "#ifdef ESP32\n",
+      "extern unsigned waitUs,mergeUs;\n",
+      "#endif\n"
+    ]
+  },
+  {
+    "start": 18,
+    "remove": 7,
+    "insert": [
+      "// IDs persist in NVS and are also used by the web console.\n"
+    ]
+  },
+  {
+    "start": 26,
+    "remove": 3,
+    "insert": [
+      "    SP_GLIDER=7, SP_JELLY=12, SP_WHALE=17, SP_COMB=19, SP_FIREWORK=22, SP_PHANTOM=23, SP_FLAPJACK=24\n"
+    ]
+  },
+  {
+    "start": 30,
+    "remove": 7,
+    "insert": [
+      "constexpr uint8_t newSpecies[]={SP_WHALE,SP_COMB,SP_FIREWORK,SP_PHANTOM,SP_FLAPJACK,SP_JELLY};\n",
+      "constexpr int INSPECTIONS=sizeof(newSpecies)/sizeof(newSpecies[0]);\n",
+      "constexpr int sceneFor(uint8_t id){\n",
+      "    for(int i=0;i<INSPECTIONS;i++)if(newSpecies[i]==id)return i+1;\n",
+      "    return -1;\n",
+      "}\n",
+      "constexpr int gridScene[]={sceneFor(SP_JELLY),sceneFor(SP_FIREWORK),sceneFor(SP_PHANTOM),sceneFor(SP_FLAPJACK)};\n",
+      "constexpr int GRID_COUNT=sizeof(gridScene)/sizeof(gridScene[0]);\n",
+      "static_assert(gridScene[0]>0 && gridScene[1]>0 && gridScene[2]>0 && gridScene[3]>0,\"Missing gallery resident\");\n",
+      "constexpr int SPECIES_LIMIT=SP_FLAPJACK+1;\n",
+      "const char* abyss_label(int species);\n"
+    ]
+  },
+  {
+    "start": 44,
+    "remove": 1,
+    "insert": [
+      "    uint16_t pinch = 0;       // 兼容原有事件结构\n"
+    ]
+  },
+  {
+    "start": 73,
+    "remove": 0,
+    "insert": [
+      "    // Preserve the legacy eight-slot NVS record layout.\n"
+    ]
+  },
+  {
+    "start": 84,
+    "remove": 1,
+    "insert": [
+      "    // -1 resident tank, 0 gallery, 1 passing whale, remaining scenes individual inspections.\n",
+      "    void begin_abyss(int preview=-1, const TankSave *saved=nullptr);\n",
+      "    bool call_whale();\n",
+      "    bool garden() const {return garden_;}\n",
+      "    bool whale_active() const {return visit_.age>=0;}\n",
+      "    int preview() const { return preview_; }\n"
+    ]
+  },
+  {
+    "start": 91,
+    "remove": 4,
+    "insert": []
+  },
+  {
+    "start": 98,
+    "remove": 1,
+    "insert": [
+      "    // 单击：0 无 / 2 吓了鱼\n"
+    ]
+  },
+  {
+    "start": 104,
+    "remove": 1,
+    "insert": [
+      "    static constexpr int MAX_FISH = 5;\n"
+    ]
+  },
+  {
+    "start": 107,
+    "remove": 1,
+    "insert": [
+      "    int release_fish(int species, int count);   // species<0 从末尾放生；至少保留 1 条；返回实际放生条数\n"
+    ]
+  },
+  {
+    "start": 118,
+    "remove": 2,
+    "insert": [
+      "    const char *fish_name(int i) const;  // 品种中文名\n"
+    ]
+  },
+  {
+    "start": 121,
+    "remove": 3,
+    "insert": []
+  },
+  {
+    "start": 132,
+    "remove": 9,
+    "insert": []
+  },
+  {
+    "start": 143,
+    "remove": 32,
+    "insert": [
+      "        uint8_t id=0, species=0;\n",
+      "        int dir=1;\n",
+      "        uint16_t color=0;\n",
+      "        float x=0,y=0,span=1,seed=0;\n",
+      "        float greed=1,satiety=72,fullT=0,scare=0;\n",
+      "        float petT=0,petHeart=0,petCool=0;\n",
+      "        bool rest=false;\n"
+    ]
+  },
+  {
+    "start": 176,
+    "remove": 1,
+    "insert": []
+  },
+  {
+    "start": 182,
+    "remove": 15,
+    "insert": []
+  },
+  {
+    "start": 200,
+    "remove": 17,
+    "insert": []
+  },
+  {
+    "start": 219,
+    "remove": 3,
+    "insert": []
+  },
+  {
+    "start": 227,
+    "remove": 1,
+    "insert": []
+  },
+  {
+    "start": 230,
+    "remove": 1,
+    "insert": [
+      "    Fish fish_[MAX_FISH];\n"
+    ]
+  },
+  {
+    "start": 234,
+    "remove": 7,
+    "insert": []
+  },
+  {
+    "start": 243,
+    "remove": 1,
+    "insert": [
+      "    Events ev_;\n",
+      "    struct Drift {\n",
+      "        float vx=0, vy=0, angle=0, cycle=0, bank=0, turn=0, wake=0;\n",
+      "    } drift_[MAX_FISH];\n",
+      "    // A passing animal has no food target, hunger, or resident slot.\n",
+      "    struct Passage {\n",
+      "        float age=-1, wait=0, duration=0, lane=0, phase=0, slope=0;\n",
+      "    } visit_;\n",
+      "    bool garden_=false;\n",
+      "    int preview_=-1;\n",
+      "    float gardenLight_=0;\n",
+      "    // Screen-space particles and decaying vortices have separate lifetimes.\n",
+      "    struct Flake {float x,y,vx,vy,light,depth,seed;};\n",
+      "    struct Eddy {float x,y,age,spin;};\n",
+      "    static constexpr int snowCount=36, eddyCount=20;\n",
+      "    Flake snow_[snowCount]{};\n",
+      "    Eddy eddies_[eddyCount]{};\n",
+      "    float shedIn_=0;\n",
+      "    int nextEddy_=0;\n",
+      "    void init_water();\n",
+      "    void step_current(float dt);\n",
+      "    void draw_current(gfx::Canvas& c);\n"
+    ]
+  },
+  {
+    "start": 245,
+    "remove": 10,
+    "insert": [
+      "    bool add_abyss(int species,float satiety);\n",
+      "    bool hit_abyss(int i,float x,float y) const;\n",
+      "    void init_swimmer(int i);\n",
+      "    void step_abyss(float dt);\n",
+      "    void draw_abyss(gfx::Canvas &c);\n"
+    ]
+  },
+  {
+    "start": 263,
+    "remove": 11,
+    "insert": [
+      "    void spawn_pellet(float x,float y);\n",
+      "    void spawn_heart(const Fish& f);\n"
+    ]
+  },
+  {
+    "start": 275,
+    "remove": 3,
+    "insert": []
+  },
+  {
+    "start": 280,
+    "remove": 52,
+    "insert": [
+      "    int fish_at_cell(float x,float y) const;\n",
+      "    void scare_fish(Fish& f);\n",
+      "    bool feed_cell(float c,float r);\n",
+      "    void eat(Fish& f,int pelletIdx);\n"
+    ]
+  },
+  {
+    "start": 333,
+    "remove": 2,
+    "insert": [
+      "} // namespace tank\n"
+    ]
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "start": 0,
+    "remove": 1,
+    "insert": []
+  },
+  {
+    "start": 2,
+    "remove": 5,
+    "insert": []
+  },
+  {
+    "start": 8,
+    "remove": 1,
+    "insert": []
+  },
+  {
+    "start": 10,
+    "remove": 4,
+    "insert": []
+  },
+  {
+    "start": 15,
+    "remove": 444,
+    "insert": [
+      "static constexpr uint32_t C_FRAME_HI=0x63f7e8, C_BRIGHT=0xc9fbf6;\n",
+      "static uint16_t C(uint32_t hex){return gfx::rgb(hex);}\n"
+    ]
+  },
+  {
+    "start": 481,
+    "remove": 58,
+    "insert": []
+  }
+]

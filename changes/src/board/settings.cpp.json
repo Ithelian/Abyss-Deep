@@ -1,0 +1,28 @@
+[
+  {
+    "start": 9,
+    "remove": 1,
+    "insert": [
+      "const char *kNsTank = \"deepTank\";\n"
+    ]
+  },
+  {
+    "start": 21,
+    "remove": 1,
+    "insert": [
+      "    s.garden = p.getBool(\"garden\", false);\n"
+    ]
+  },
+  {
+    "start": 27,
+    "remove": 1,
+    "insert": []
+  },
+  {
+    "start": 37,
+    "remove": 1,
+    "insert": [
+      "    p.putBool(\"garden\", s.garden);\n"
+    ]
+  }
+]

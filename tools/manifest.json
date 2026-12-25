@@ -1,0 +1,233 @@
+{
+  "include/board_pins.h": {
+    "output": "e87e93ef75a10e555c127f6ba3b7903d79cffd332d2565a4059ef85cfd52974a",
+    "base": "include/board_pins.h",
+    "input": "e87e93ef75a10e555c127f6ba3b7903d79cffd332d2565a4059ef85cfd52974a"
+  },
+  "include/config.h": {
+    "output": "87da65397c7d55d6d8887c11668f390e351ebc7d7f4efef6fb8aa4bcae371dfd",
+    "base": "include/config.h",
+    "input": "927a3c4d9fc162bb65b7134792815582e17efde4011b957386820cdff1b50b45",
+    "edits": "changes/include/config.h.json"
+  },
+  "mac/Preview.mm": {
+    "output": "26819d9743e4b0345e3152e37780cdee752b98896ffc464e57c8d6a4d6bdd0c8"
+  },
+  "mac/stress.cpp": {
+    "output": "329b4528b8fb8daf7cb9a4be2dfcb3f4b4edb12f109a855572d7e1adcf14becb"
+  },
+  "mac/stress.sh": {
+    "output": "13aded3b0af23ee522982af17d75d34dd5e3d7feeb0636c28ab6992747d7e59d"
+  },
+  "mac/test.sh": {
+    "output": "66085b54af392f1bff87ee79674c19734386870aa720356a56d3a2a334874834"
+  },
+  "partitions.csv": {
+    "output": "dce20da8bd2db618146abcc8a9772fa2e7ccf716a5a624678fad90b7f814a72d",
+    "base": "partitions.csv",
+    "input": "dce20da8bd2db618146abcc8a9772fa2e7ccf716a5a624678fad90b7f814a72d"
+  },
+  "platformio.ini": {
+    "output": "e3e46de0ef2ed5a2295c63727f6afd177eaf477317feb878e03f414ff713dfe9",
+    "base": "platformio.ini",
+    "input": "1a1352c5f2b1f1071c9b1f603daf92a3d8c5355c570f7f2cedec23414cf1a07b",
+    "edits": "changes/platformio.ini.json"
+  },
+  "src/board/audio.cpp": {
+    "output": "545cb86a53a36bac49c465f52a25e1668eba4906256e84793a4a697606a186f8",
+    "base": "src/board/audio.cpp",
+    "input": "545cb86a53a36bac49c465f52a25e1668eba4906256e84793a4a697606a186f8"
+  },
+  "src/board/audio.h": {
+    "output": "35c07b5aa1bc96600c692d2c2fdfc365b65928411511c40759541f0a30e51b49",
+    "base": "src/board/audio.h",
+    "input": "35c07b5aa1bc96600c692d2c2fdfc365b65928411511c40759541f0a30e51b49"
+  },
+  "src/board/bubble_pcm.c": {
+    "output": "d712f3633a6e4d3ecc6d19cb09cca2af3b1c883d8733b9e376e195a25c0427d2",
+    "base": "src/board/bubble_pcm.c",
+    "input": "d712f3633a6e4d3ecc6d19cb09cca2af3b1c883d8733b9e376e195a25c0427d2"
+  },
+  "src/board/bubble_pcm.h": {
+    "output": "8c903dc7b21773763d6a4d8fe4a15c98f89f601db4427b6936a7a332a05bfc22",
+    "base": "src/board/bubble_pcm.h",
+    "input": "8c903dc7b21773763d6a4d8fe4a15c98f89f601db4427b6936a7a332a05bfc22"
+  },
+  "src/board/buttons.cpp": {
+    "output": "948e6c8acc61dc762e34326ac92b4b60f7e60bcfeb38c3cc2e2d599ba5572754",
+    "base": "src/board/buttons.cpp",
+    "input": "948e6c8acc61dc762e34326ac92b4b60f7e60bcfeb38c3cc2e2d599ba5572754"
+  },
+  "src/board/buttons.h": {
+    "output": "0e6c57d1ee74a9e52e4a980614f2ffa68db70ea0064739f776dd5ca3ea711392",
+    "base": "src/board/buttons.h",
+    "input": "0e6c57d1ee74a9e52e4a980614f2ffa68db70ea0064739f776dd5ca3ea711392"
+  },
+  "src/board/console_gz.inc": {
+    "output": "c15043b32fbf940bf71175795b27b863dc3dfb3c9ee39b9ec5415a243ca2ea04"
+  },
+  "src/board/display.cpp": {
+    "output": "431e1ffdeaeec2f48dcadc541f1b81d775269c732d5e5c0e8fb052befcbb944f",
+    "base": "src/board/display.cpp",
+    "input": "d79e17e7d58390c513476f59d1255f22fb2ac7fcdf214300298c43ce6e09154c",
+    "edits": "changes/src/board/display.cpp.json"
+  },
+  "src/board/display.h": {
+    "output": "1e0f5affce54b84cd626672a0f2f3c6ada754acad839d826fedf9a506b8aa6c3",
+    "base": "src/board/display.h",
+    "input": "32fa7ffe009dc890dec2c70fcebe49e1a69a97e9dd8b70b016bd00876edcecf4",
+    "edits": "changes/src/board/display.h.json"
+  },
+  "src/board/es8311/es8311.cpp": {
+    "output": "1456ed5ef4e900ea0451ba11c36bafece6b18c15cd3b79aa747adcfe31e78f8a",
+    "base": "src/board/es8311/es8311.cpp",
+    "input": "1456ed5ef4e900ea0451ba11c36bafece6b18c15cd3b79aa747adcfe31e78f8a"
+  },
+  "src/board/es8311/es8311.h": {
+    "output": "e789b9673d1b8f644db4f36d3450085c100eb9e5d198ead7353c149ecbdaee9f",
+    "base": "src/board/es8311/es8311.h",
+    "input": "e789b9673d1b8f644db4f36d3450085c100eb9e5d198ead7353c149ecbdaee9f"
+  },
+  "src/board/es8311/es8311_reg.h": {
+    "output": "fa76f643f51eb6d6a2079a669d3b9048a4456adf4cc7d9e8f52b80d7ee55d813",
+    "base": "src/board/es8311/es8311_reg.h",
+    "input": "fa76f643f51eb6d6a2079a669d3b9048a4456adf4cc7d9e8f52b80d7ee55d813"
+  },
+  "src/board/imu.cpp": {
+    "output": "da94cf088e5620c5fa523d752f7803f63e852f564a8375b26fd041bc47a79663",
+    "base": "src/board/imu.cpp",
+    "input": "da94cf088e5620c5fa523d752f7803f63e852f564a8375b26fd041bc47a79663"
+  },
+  "src/board/imu.h": {
+    "output": "03019a0adf342a32f29029e6eb24c9e25f7b4abf2cb1f0106eaedfd0848d56a8",
+    "base": "src/board/imu.h",
+    "input": "03019a0adf342a32f29029e6eb24c9e25f7b4abf2cb1f0106eaedfd0848d56a8"
+  },
+  "src/board/net.cpp": {
+    "output": "66dcfe9228c0593c489f015ef8c6c55f3ae056a73dfbaddd287a1304a1fc62f6",
+    "base": "src/board/net.cpp",
+    "input": "d2e7cc98467be6be9041f7534c06fcb3caea1250bb18a1d90c086b2cd8eb1b08",
+    "edits": "changes/src/board/net.cpp.json"
+  },
+  "src/board/net.h": {
+    "output": "255b42731f41b0ceb831e47fa16c2c69e0b96a1e3e7dc41a6a2002c795d30294",
+    "base": "src/board/net.h",
+    "input": "7afbb9d56571475522e6793eb6a3ffb0a7327cecd9e39e5040747fc6af6a45e2",
+    "edits": "changes/src/board/net.h.json"
+  },
+  "src/board/power.cpp": {
+    "output": "1903a8692dcec944f491e767bbafb6a287cd5bac642ec5506090be51966e7270",
+    "base": "src/board/power.cpp",
+    "input": "1903a8692dcec944f491e767bbafb6a287cd5bac642ec5506090be51966e7270"
+  },
+  "src/board/power.h": {
+    "output": "55877015c8b4f8ba4ad0c01b6c5e0ff4b2471c684ee5936e2550be42ea0cd6f9",
+    "base": "src/board/power.h",
+    "input": "55877015c8b4f8ba4ad0c01b6c5e0ff4b2471c684ee5936e2550be42ea0cd6f9"
+  },
+  "src/board/settings.cpp": {
+    "output": "8658079176534a16cf6b4ad7ac783c6a30c440c8446f4071700cea856a1c536d",
+    "base": "src/board/settings.cpp",
+    "input": "d4277f42087ab031ff2e72f0e550e982cd9d7dfb4c09f3a94d2d458097d0bc84",
+    "edits": "changes/src/board/settings.cpp.json"
+  },
+  "src/board/settings.h": {
+    "output": "ada2c6ff7c447f7e264319200abf4e6a2fe3fe08b15b8b20af98f493462a99c5",
+    "base": "src/board/settings.h",
+    "input": "042d1412a6670a3833f33827755e08cb27c202a1e66b9e59a2283d7c350df794",
+    "edits": "changes/src/board/settings.h.json"
+  },
+  "src/board/tiles.h": {
+    "output": "0ba2643c3773cce8b2eaeb105261b91db301d675d75e45b4c621f3d05092c467"
+  },
+  "src/board/touch.cpp": {
+    "output": "5eb6c991b8944ff515dcd47c2853bb7d116d0f12d85f39d0c01b93f7b9917c0c",
+    "base": "src/board/touch.cpp",
+    "input": "5eb6c991b8944ff515dcd47c2853bb7d116d0f12d85f39d0c01b93f7b9917c0c"
+  },
+  "src/board/touch.h": {
+    "output": "4be308202de0cc0cf967cba70efd1aa0a3daa338b8b8807744263ac2a6100c79",
+    "base": "src/board/touch.h",
+    "input": "4be308202de0cc0cf967cba70efd1aa0a3daa338b8b8807744263ac2a6100c79"
+  },
+  "src/core/abyss.cpp": {
+    "output": "53af5791532573cad955d9a4545816d0f6adf6dc8b840b1467f501195046e230"
+  },
+  "src/core/font_gen.c": {
+    "output": "d910b7fd4063983118d417a107fa1900e04b6ffd871fa0b3ce3d937d1c81f42e",
+    "base": "src/core/font_gen.c",
+    "input": "6fda6ddf00a9c73e0ea3aeedef6c95a2f2bb39d42bc3c69524f4cf2934166342",
+    "edits": "changes/src/core/font_gen.c.json"
+  },
+  "src/core/font_gen.h": {
+    "output": "d7961b50c8fb3a4e46f47c202a9616ab1c683de2d19ad40f07f1cd991216d587",
+    "base": "src/core/font_gen.h",
+    "input": "d7961b50c8fb3a4e46f47c202a9616ab1c683de2d19ad40f07f1cd991216d587"
+  },
+  "src/core/gfx.cpp": {
+    "output": "a47fae7c8a8568e3dfec19ac493e55e336b0e20049aa188cb077567d979985fe",
+    "base": "src/core/gfx.cpp",
+    "input": "b64f9a9a29430ce7718dab409603440253f69a3cff13913ec09e9e83660ce127",
+    "edits": "changes/src/core/gfx.cpp.json"
+  },
+  "src/core/gfx.h": {
+    "output": "604cfc91b38626170c5c6d3329b0dc9b118db75803f6a0fe21600be5d38c9c27",
+    "base": "src/core/gfx.h",
+    "input": "45f681363255468344a4d0d09bb2e14444db5bc2e2070652670931366ded7f29",
+    "edits": "changes/src/core/gfx.h.json"
+  },
+  "src/core/luminous_pages.inc": {
+    "output": "90de0c58fb5d796439ba8e1881bff13462f7eca65201f7f37102bc1497e53651"
+  },
+  "src/core/pages.cpp": {
+    "output": "33f80a6528299fc452a4f259dbcea4e22a9c9ca7c0d972e35df3004aa9a7d631",
+    "base": "src/core/pages.cpp",
+    "input": "ef1b72649848f3a9d47c6a3cb4dd9c59b46533ad4d864b791d6d94ba6f4521cf",
+    "edits": "changes/src/core/pages.cpp.json"
+  },
+  "src/core/pages.h": {
+    "output": "9fb8db716e0667256499c71d5347c803691729196f1482998458f7ec1668ee3b",
+    "base": "src/core/pages.h",
+    "input": "91e4792a30db92be7055784ed924505ab63b6f6f1ce9b126556df1e445f81185",
+    "edits": "changes/src/core/pages.h.json"
+  },
+  "src/core/tank.cpp": {
+    "output": "d458f45ce016095d29e5bfb4c77183c9ca3a34da85c8165cac953899cc03ffb7",
+    "base": "src/core/ascii_tank.cpp",
+    "input": "61c3278226c17f5b1d4b983aa121d69c50d11816fc4d5b3fc3715ac30c6b2c1c",
+    "edits": "changes/src/core/tank.cpp.json"
+  },
+  "src/core/tank.h": {
+    "output": "3e6f80843e60f65a0d1b5d6dc0b36a548d284fcdee2785d00503b263c8d4c532",
+    "base": "src/core/ascii_tank.h",
+    "input": "9ea639aa9d053c737a833a6cfbefb21d974e899ffaa5f8695b2df131f103500a",
+    "edits": "changes/src/core/tank.h.json"
+  },
+  "src/core/type.cpp": {
+    "output": "dbe9dbdb647d4e6e8573f941afea951a1a2623e1948c44ef8306256b415bfbfc"
+  },
+  "src/core/type.h": {
+    "output": "de7f4944cf22726662e9ec781611593aab54ff2532b11b355dc11abde5b16500"
+  },
+  "src/core/ui_tiles.inc": {
+    "output": "4c98ee4460114cf4cf20b71b973616ad14e0402806d2a943022acad22e5216bb"
+  },
+  "src/main.cpp": {
+    "output": "a2cfe0ce439a19b23c872439820f22ca2813ee811c6114a458940b65be4b5ff9",
+    "base": "src/main.cpp",
+    "input": "402b9b30bd08916a7fb37f19dcd8db71525d441b3aab1d0a352c7030778f87bb",
+    "edits": "changes/src/main.cpp.json"
+  },
+  "tools/bake.mm": {
+    "output": "62677e1323d412314a94ce1eec314aa7f7e4653d58c7e1b01615e7c104d8b4f0"
+  },
+  "tools/bake.py": {
+    "output": "98ba6a87ad75effa23635ff3e61afcd682416563bca2230f2496d055145371d3"
+  },
+  "tools/rebuild-labels.sh": {
+    "output": "81aeca8bde7a95cde6d32535c8b40f2b020f46ab2db9957c2c6f4336f29a4752"
+  },
+  "tools/type.mm": {
+    "output": "e28a381b523129bcfed7cf7d43f90ff4550e5260cc4682549b16cd307ea44909"
+  }
+}

@@ -1,0 +1,31 @@
+[
+  {
+    "start": 30,
+    "remove": 0,
+    "insert": [
+      "    NCMD_WHALE,\n",
+      "    NCMD_GALLERY,\n"
+    ]
+  },
+  {
+    "start": 39,
+    "remove": 1,
+    "insert": []
+  },
+  {
+    "start": 51,
+    "remove": 1,
+    "insert": [
+      "        transform = 0;\n",
+      "    bool garden=false, whale=false, gallery=false;\n"
+    ]
+  },
+  {
+    "start": 65,
+    "remove": 0,
+    "insert": [
+      "\n",
+      "void net_log_http();\n"
+    ]
+  }
+]

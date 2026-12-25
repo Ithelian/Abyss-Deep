@@ -1,0 +1,16 @@
+[
+  {
+    "start": 3,
+    "remove": 1,
+    "insert": [
+      "#include \"core/tank.h\"\n"
+    ]
+  },
+  {
+    "start": 10,
+    "remove": 1,
+    "insert": [
+      "    bool garden = false;\n"
+    ]
+  }
+]

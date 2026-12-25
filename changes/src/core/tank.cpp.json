@@ -1,0 +1,225 @@
+[
+  {
+    "start": 0,
+    "remove": 1,
+    "insert": [
+      "#include \"tank.h\"\n"
+    ]
+  },
+  {
+    "start": 6,
+    "remove": 3,
+    "insert": []
+  },
+  {
+    "start": 13,
+    "remove": 15,
+    "insert": []
+  },
+  {
+    "start": 29,
+    "remove": 2,
+    "insert": []
+  },
+  {
+    "start": 37,
+    "remove": 90,
+    "insert": []
+  },
+  {
+    "start": 128,
+    "remove": 77,
+    "insert": []
+  },
+  {
+    "start": 218,
+    "remove": 81,
+    "insert": []
+  },
+  {
+    "start": 315,
+    "remove": 0,
+    "insert": [
+      "\n"
+    ]
+  },
+  {
+    "start": 316,
+    "remove": 5,
+    "insert": [
+      "    return i>=0 && i<fish_n_ ? abyss_label(fish_[i].species) : \"\";\n"
+    ]
+  },
+  {
+    "start": 323,
+    "remove": 141,
+    "insert": [
+      "bool Tank::add_fish(int species, float satiety){return add_abyss(species,satiety);}\n",
+      "bool Tank::remove_fish(){return release_fish(-1,1)==1;}\n"
+    ]
+  },
+  {
+    "start": 475,
+    "remove": 17,
+    "insert": [
+      "\n",
+      "int Tank::release_fish(int species,int count){\n",
+      "    int removed=0;\n",
+      "    for(int i=fish_n_-1;i>=0 && fish_n_>1 && removed<count;--i){\n",
+      "        if(species>=0 && species!=fish_[i].species)continue;\n",
+      "        for(int j=i;j+1<fish_n_;++j){\n",
+      "            fish_[j]=fish_[j+1];\n",
+      "            drift_[j]=drift_[j+1];\n"
+    ]
+  },
+  {
+    "start": 493,
+    "remove": 5,
+    "insert": [
+      "        --fish_n_;\n",
+      "        ++removed;\n",
+      "        petFish_=-1;\n"
+    ]
+  },
+  {
+    "start": 500,
+    "remove": 65,
+    "insert": []
+  },
+  {
+    "start": 584,
+    "remove": 12,
+    "insert": []
+  },
+  {
+    "start": 622,
+    "remove": 12,
+    "insert": []
+  },
+  {
+    "start": 648,
+    "remove": 4,
+    "insert": []
+  },
+  {
+    "start": 653,
+    "remove": 100,
+    "insert": [
+      "void Tank::clear_water(){pellet_n_=0;stir(1.f);}\n",
+      "void Tank::rescape(){garden_=!garden_;}\n",
+      "void Tank::step(float dt){\n",
+      "    if(dt<=0)return;\n",
+      "    if(dt>.12f)dt=.12f;\n",
+      "    t_+=dt;\n"
+    ]
+  },
+  {
+    "start": 755,
+    "remove": 9,
+    "insert": [
+      "    step_abyss(dt);\n"
+    ]
+  },
+  {
+    "start": 765,
+    "remove": 7,
+    "insert": []
+  },
+  {
+    "start": 773,
+    "remove": 1,
+    "insert": []
+  },
+  {
+    "start": 799,
+    "remove": 1,
+    "insert": [
+      "    if (fi < 0 || fish_[fi].scare > 0 || fish_[fi].petCool > 0) {\n"
+    ]
+  },
+  {
+    "start": 807,
+    "remove": 1,
+    "insert": [
+      "    const int arch = f.species==SP_JELLY ? 2 : 0;\n"
+    ]
+  },
+  {
+    "start": 827,
+    "remove": 2,
+    "insert": []
+  },
+  {
+    "start": 836,
+    "remove": 1,
+    "insert": [
+      "            if (arch == 0 && toward) f.x += toward * 0.2f;\n"
+    ]
+  },
+  {
+    "start": 846,
+    "remove": 43,
+    "insert": []
+  },
+  {
+    "start": 905,
+    "remove": 394,
+    "insert": []
+  },
+  {
+    "start": 1310,
+    "remove": 8,
+    "insert": [
+      "\n"
+    ]
+  },
+  {
+    "start": 1320,
+    "remove": 300,
+    "insert": [
+      "void Tank::eat(Fish& f,int pelletIdx){\n",
+      "    for(int i=pelletIdx;i+1<pellet_n_;i++)pellets_[i]=pellets_[i+1];\n",
+      "    --pellet_n_;\n",
+      "    f.satiety=clampf(f.satiety+3+rnd_int(2),0,100);\n",
+      "    rng_next(); // Preserve the next movement sample after digestion.\n"
+    ]
+  },
+  {
+    "start": 1622,
+    "remove": 6,
+    "insert": [
+      "int Tank::fish_at_cell(float c,float r) const {\n",
+      "    for(int i=0;i<fish_n_;i++){\n",
+      "        const Fish& f=fish_[i];\n",
+      "        if(hit_abyss(i,(c-f.x-f.span*.5f)*CELL_W,(r-f.y)*CELL_H))return i;\n"
+    ]
+  },
+  {
+    "start": 1631,
+    "remove": 14,
+    "insert": [
+      "void Tank::scare_fish(Fish& f){\n",
+      "    f.scare=1.1f;\n",
+      "    f.satiety=clampf(f.satiety-.35f,0,100);\n",
+      "    ev_.scare++; ev_.whoosh++;\n"
+    ]
+  },
+  {
+    "start": 1646,
+    "remove": 1,
+    "insert": []
+  },
+  {
+    "start": 1669,
+    "remove": 4,
+    "insert": []
+  },
+  {
+    "start": 1702,
+    "remove": 520,
+    "insert": [
+      "void Tank::render(gfx::Canvas& c){draw_abyss(c);}\n",
+      "} // namespace tank\n"
+    ]
+  }
+]
