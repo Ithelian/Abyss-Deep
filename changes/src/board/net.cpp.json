@@ -143,8 +143,16 @@
     "insert": [
       "    } else if(cmd==\"gallery\"){\n",
       "        push_cmd(NCMD_GALLERY);\n",
-      "    } else if (cmd == \"whale\") {\n",
-      "        push_cmd(NCMD_WHALE);\n"
+      "    } else if (cmd==\"event\" || cmd==\"whale\") {\n",
+      "        push_cmd(NCMD_EVENT); // Legacy clients use the same manual draw.\n",
+      "    } else if(cmd==\"events\" || cmd==\"touchlock\"){\n",
+      "        const String flag=s_web->arg(\"v\"), seconds=s_web->arg(\"n\");\n",
+      "        if(s_web->method()!=HTTP_POST || (flag!=\"0\" && flag!=\"1\") ||\n",
+      "           (cmd==\"events\" && (n<1 || n>tank::Tank::maxInterval || seconds!=String(n)))){\n",
+      "            s_web->send(400,\"text/plain\",\"invalid setting\");return;\n",
+      "        }\n",
+      "        push_cmd(cmd==\"events\"?NCMD_EVENT_CONFIG:NCMD_TOUCH_LOCK,v,n);\n",
+      "\n"
     ]
   },
   {
@@ -186,6 +194,13 @@
     ]
   },
   {
+    "start": 1034,
+    "remove": 1,
+    "insert": [
+      "    j.reserve(1460);\n"
+    ]
+  },
+  {
     "start": 1053,
     "remove": 2,
     "insert": [
@@ -194,7 +209,12 @@
       "    j += \",\\\"gallery\\\":\";\n",
       "    j += (int)sn.gallery;\n",
       "    j += \",\\\"whale\\\":\";\n",
-      "    j += (int)sn.whale;\n"
+      "    j += (int)sn.whale;\n",
+      "    char events[300];\n",
+      "    snprintf(events,sizeof(events),R\"(,\"autoEvents\":%d,\"eventSeconds\":%d,\"remaining\":%d,\"eventKind\":%d,\"eventSerial\":%u,\"whaleAge\":%.2f,\"shoalAge\":%.2f,\"bloomAge\":%.2f,\"whaleDuration\":%.2f,\"lockTouch\":%d)\",\n",
+      "        int(sn.autoEvents),sn.eventSeconds,sn.remaining,sn.eventKind,unsigned(sn.eventSerial),\n",
+      "        sn.whaleAge,sn.shoalAge,sn.bloomAge,sn.whaleDuration,int(sn.lockTouch));\n",
+      "    j+=events;\n"
     ]
   },
   {

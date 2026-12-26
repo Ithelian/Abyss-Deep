@@ -75,11 +75,79 @@ function special(g,id,t){
  g.rotate(.16*sin(t));for(let j of [-1,1]){silk(g,path(60,u=>bez([0,-15],[j*15,-18],[j*11,4],[j*19,12],u)),'#ff9064',.49);silk(g,path(39,u=>bez([j*10,-8],[j*24,-24+4*sin(t*3)],[j*20,-2],[j*11,-3],u)),'#ffaf75',.36);glint(g,[j*8,-1],1.4,'#ffcf98')}
  range(23,(i,u)=>{let v=2*u-1;line(g,path(23,k=>[v*(10+10*k),-6+18*k+3*sin(4*v+t)*k]),'#ff9f77',.26,.41)});silk(g,path(67,k=>[(k-.5)*38,12+2*sin(21*k+t*3)]),'#ffbb96',.5)
  }else{
- const f=(x,y)=>[x,y+3.9*sin(x*.092-1.45*t)*max(0,-x/26)];let prof=u=>{let x=29-55*u,w=10.2*sin(PI*u)**.48*(1-.85*u);return[x,w]};
- for(let j of [-1,1]){silk(g,path(98,u=>{let [x,y]=prof(u);return f(x,y*j)}),'#73cbff',.31);silk(g,path(44,u=>{let [x,y]=bez([-25,0],[-28,8*j],[-35,8*j],[-37,j*8],u);return f(x,y)}),'#78baff',.27);line(g,path(27,u=>f(-25-12*u,j*8*pow(u,2.5))),'#90dfff',.27)}
- range(480,(i)=>{let [x,y]=prof(rnd(i));point(g,f(x,y*(2*rnd(520+i)-1)),.06+.17*rnd(i+44),'#7bd7ff',.75*rnd(i+72))});
- silk(g,path(36,u=>bez([10,5],[6,12],[-5,16],[-10,15],u)),'#64c6ff',.33);line(g,path(34,u=>bez([-10,15],[-4,13],[1,9],[3,7],u)),'#6696ff',.3);silk(g,path(17,u=>bez([1,-7],[-1,-9],[-3,-11],[-4,-11],u)),'#72afff',.32);line(g,path(21,u=>[29-u*17,1+sin(u*PI)*3]),'#c3edff',.26);glint(g,[15,1.3],.48,'#b9fdff')
+ blueWhale(g,t);
  }
+}
+// Same body stations, projection and 0.18 Hz tail cycle as the device.
+function blueWhale(g,t,u=.5){
+ const phase=1.2+TAU*.18*t+.055*sin(.55*t),beat=phase-1.8;
+ const p=2*u-1,drive=1-.62*exp(-(((u-.54)/.106)**2)),roll=.33+.17*cos(TAU*(u-.52))+.035*sin(.48*t);
+ const yaw=-.54*p,dist=155+35*p*p, pitch=-.082*p+.014*drive*cos(phase-.3);
+ const cp=cos(pitch),sp=sin(pitch),cy=cos(yaw),sy=sin(yaw),cr=cos(roll),sr=sin(roll);
+ function project(x,y,z=0){
+  let down=y*cr+z*sr,side=z*cr-y*sr,forward=x*cp-down*sp;
+  let k=.58*155/(dist-sy*forward-cy*side);
+  return [k*(forward*cy-side*sy),k*(sp*x+cp*down+.34*drive*sin(phase-.24))];
+ }
+ function spine(x){
+  let a=clamp((5-x)/42,0,1),v=phase-1.8*a;
+  return [x+drive**2*1.16*a**3*sin(v-.24)**2,drive*7.35*a*a*(.46+.54*a)*sin(v)];
+ }
+ let [bx,by]=spine(-37);
+ const fluke=(aft,span,bend=0)=>{
+  let f=abs(span)/10.6,twist=drive*(-.35*cos(beat)+.14*sin(beat))*(1-.32*f);
+  return project(bx-aft*cos(twist),by+aft*sin(twist)+bend+f*f*(.53-.92*drive*cos(beat)),span)
+ };
+ const keys=[[-37,0,1.05,1.2],[-32,-.1,1.85,1.5],[-24,-.43,3.16,2.65],[-15,-.71,4.92,4.47],[-5,-.8,6.52,5.9],[7,-.73,7.57,6.85],[17,-.88,7.68,6.98],[25,-1.21,6.72,6.39],[33,-1.6,5.08,5.74],[39,-1.89,3.78,4.9],[43,-2,2.5,3.71],[44.6,-2,1.23,2.12],[45,-2,0,0]];
+ function skin(x,angle){
+  let i=0;while(i<keys.length-2&&x>keys[i+1][0])i++;
+  let a=keys[max(0,i-1)],b=keys[i],c=keys[i+1],d=keys[min(keys.length-1,i+2)],h=c[0]-b[0],v=(x-b[0])/h;
+  let f=j=>lerp(b[j],c[j],v*v*(3-2*v))+v*(1-v)*h*((1-v)*(c[j]-a[j])/(c[0]-a[0])-v*(d[j]-b[j])/(d[0]-b[0]));
+  let [xx,yy]=spine(x);
+  return project(xx,yy+f(1)+f(2)*sin(angle),f(3)*cos(angle));
+ }
+ const ice='#80caff',pearl='#c1e9ff';
+ for(let s of [-1,1]){
+  let edge=x=>skin(x,s*PI/2-roll);
+  silk(g,path(118,v=>edge(-37+82*(1-(1-v)**1.5))),s<0?ice:pearl,.21,.88);
+  let tip=fluke(10.25,10.6*s);
+  silk(g,path(33,v=>bez(fluke(0,.73*s,.78*s),fluke(1.9,4.9*s,-.53),fluke(5.9,9.6*s,-.5),tip,v)),ice,.23,.8);
+  silk(g,path(33,v=>bez(tip,fluke(8.1,7.1*s),fluke(8.7,1.4*s,.2),fluke(7.1,0),v)),pearl,.19,.79);
+ }
+ let [dx,dy]=spine(-23.5);
+ line(g,[skin(-25,-PI/2-roll),project(dx,dy-5.17),project(dx+1.7,dy-4.95),skin(-19,-PI/2-roll)],ice,.24);
+ range(210,i=>{let x=68*rnd(i)-30,a=-1.25+1.65*rnd(i+320);point(g,skin(x,a),.04+.125*rnd(i+21),ice,.23+.58*rnd(i+87)*(.7+.3*sin(.92*t+i)))});
+ silk(g,path(45,v=>skin(23.5+21.44*v,.29+.19*v-.18*sin(v*PI))),pearl,.16,.83);
+ range(5,i=>line(g,path(33,v=>skin(10+v*(33-i*.82),.55+.135*i+.11*cos(5*v))),ice,.104,.38));
+ let dip=.37+.22*(.44*sin(.41*t+.5)+.075*sin(phase-.43));
+ for(let j of [-1,1])silk(g,path(46,v=>{
+  let l=11.65*v,c=j*1.98*sqrt(max(0,1-v*v))*(1-.60*v);
+  return project(15.7-.72*l+.31*c-.32*v*v,2.45+.694*sin(dip)*l+.94*c+.61*sin(v*PI),6.15+.694*cos(dip)*l-.06*c+.28*v*v);
+ }),j===1?pearl:ice,.21);
+ glint(g,skin(20.2,.005),.33,pearl);
+}
+let shoalAt=-100,bloomAt=-100,whaleDuration=17.5;
+function encounters(g,w,h,t){
+ let a=t-shoalAt;
+ if(a>=0&&a<9)range(19,i=>{
+  let v=i*2.4,z=.5+.5*sin(v+1),x=w*(333-442*a/9+51*sin(v)+9*cos(a*.93+v))/240;
+  let y=h*(94+31*sin(v*.78)+22*sin(x/w*5+.57*a)+3*sin(a*2+v))/240;
+  let length=(5+6*z)*min(w,h)/240;
+  let locus=q=>[x+length*q,y+q*q*2.4*sin(10*a+v)+q*2*cos(v)];
+  line(g,path(11,locus),'#61eaff',.75+z*.7,.37+.49*z);glint(g,[x,y],1+z,'#bbefff');
+  range(4,j=>point(g,locus(.12+.22*j),.72,'#63fdff',.59));
+  let [xx,yy]=locus(1);line(g,[[xx+2,yy-2],[xx,yy],[xx+2,yy+2]],'#8efbff',.7,.63);
+ });
+ let b=t-bloomAt;
+ if(b>=0&&b<8)range(196,i=>{
+  let v=i*2.4,r=10+rnd(i)*151,pulse=clamp(1-abs(b-.033*r-1.12-.24*sin(v)),0,1);
+  if(pulse>0)glint(g,[w*(98+r*cos(v+.043*b))/240,h*(137+.72*r*sin(v+.043*b)-2*b)/240],pulse*(1.2+rnd(79+i)*1.7),i%3?'#6afbdd':'#9eabff');
+ });
+ const u=(t-whaleAt)/whaleDuration;
+ if(u<0||u>=1)return;
+ const size=min(w*.83,h*1.98),x=u*(w+size*1.16)-size*.58,y=h*(.34-.10*(2*u-1)**2);
+ g.save();g.translate(x,y);g.scale(size/54,size/54);blueWhale(g,t-whaleAt,u);g.restore();
+ range(80,(i,f)=>point(g,[x-size*(.51+.18*f),y+size*(.024*sin(f*7+t)+.073*sin(t*1.13-1.8-f)+.18*(rnd(i)-.5))],rnd(211+i)*1.45,'#8bcfff',.48*(1-f)));
 }
 function animal(g,id,x,y,size,t,detail=false){
  g.save();g.globalCompositeOperation='lighter';g.translate(x,y);g.scale(size/54,size/54);g.lineJoin='round';g.lineCap='round';
@@ -118,8 +186,7 @@ function tank(el,t){
  point(g,[x,y],r,c,a*.87);
  if(i%59===4){line(g,[[x,y-4],[x,y+4]],'#9bdfff',.8,a*.7);line(g,[[x-3,y],[x+3,y]],'#9bdfff',.7,a*.66);glow(g,x,y,8,c,.5)}
  });
- let pass=(eventTime-whaleAt)/12;
- if(pass<1){let x=w*(pass*2.3-.57),y=h*(.41-.12*pass+.05*sin(pass*PI));animal(g,6,x,y,min(w*.81,h*1.9),t,true);range(155,(i,u)=>point(g,[x-w*(.27+u*.28),y+h*(.07*sin(5*u+t)+.15*u*rnd(i))],rnd(i)*1.7,'#9adfff',.63*(1-u)))}
+ encounters(g,w,h,eventTime);
  let n=state.fish.length;
  state.fish.forEach(({id},i)=>{
   const cols=mobile?[[.408,.465],[.775,.528],[.705,.25],[.152,.57],[.759,.79]]:[[.567,.514],[.841,.491],[.714,.247],[.368,.723],[.722,.807]];

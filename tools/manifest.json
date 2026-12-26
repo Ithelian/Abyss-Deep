@@ -5,13 +5,16 @@
     "input": "e87e93ef75a10e555c127f6ba3b7903d79cffd332d2565a4059ef85cfd52974a"
   },
   "include/config.h": {
-    "output": "87da65397c7d55d6d8887c11668f390e351ebc7d7f4efef6fb8aa4bcae371dfd",
+    "output": "7cede09e5b79d21a27e2522f617c1b9e493f80ff76caafcd07c31c9b02265dea",
     "base": "include/config.h",
     "input": "927a3c4d9fc162bb65b7134792815582e17efde4011b957386820cdff1b50b45",
     "edits": "changes/include/config.h.json"
   },
   "mac/Preview.mm": {
-    "output": "26819d9743e4b0345e3152e37780cdee752b98896ffc464e57c8d6a4d6bdd0c8"
+    "output": "1cfa5fa27584a6e4cff33ab5601603fbcc40d517019316d74e0985795ce8256a"
+  },
+  "mac/check_events.py": {
+    "output": "d857c3520d5962b3e59540be8f5c18bb9aff3018470a6177922dfccf24722559"
   },
   "mac/stress.cpp": {
     "output": "329b4528b8fb8daf7cb9a4be2dfcb3f4b4edb12f109a855572d7e1adcf14becb"
@@ -64,7 +67,7 @@
     "input": "0e6c57d1ee74a9e52e4a980614f2ffa68db70ea0064739f776dd5ca3ea711392"
   },
   "src/board/console_gz.inc": {
-    "output": "c15043b32fbf940bf71175795b27b863dc3dfb3c9ee39b9ec5415a243ca2ea04"
+    "output": "745bf8af3522a14c068bc48afec6f6fe70c0d08b705d2b0377462d0a212c0799"
   },
   "src/board/display.cpp": {
     "output": "431e1ffdeaeec2f48dcadc541f1b81d775269c732d5e5c0e8fb052befcbb944f",
@@ -104,13 +107,13 @@
     "input": "03019a0adf342a32f29029e6eb24c9e25f7b4abf2cb1f0106eaedfd0848d56a8"
   },
   "src/board/net.cpp": {
-    "output": "66dcfe9228c0593c489f015ef8c6c55f3ae056a73dfbaddd287a1304a1fc62f6",
+    "output": "d44b0747660d92bca1b56758a6727337c7b5cb5371f0eb2a3dec4c5f4b60609b",
     "base": "src/board/net.cpp",
     "input": "d2e7cc98467be6be9041f7534c06fcb3caea1250bb18a1d90c086b2cd8eb1b08",
     "edits": "changes/src/board/net.cpp.json"
   },
   "src/board/net.h": {
-    "output": "255b42731f41b0ceb831e47fa16c2c69e0b96a1e3e7dc41a6a2002c795d30294",
+    "output": "dca05b6edabd05dd710c5969e5d7fdb94608f61ed1441bc79f70b47eb5ec2732",
     "base": "src/board/net.h",
     "input": "7afbb9d56571475522e6793eb6a3ffb0a7327cecd9e39e5040747fc6af6a45e2",
     "edits": "changes/src/board/net.h.json"
@@ -126,13 +129,13 @@
     "input": "55877015c8b4f8ba4ad0c01b6c5e0ff4b2471c684ee5936e2550be42ea0cd6f9"
   },
   "src/board/settings.cpp": {
-    "output": "8658079176534a16cf6b4ad7ac783c6a30c440c8446f4071700cea856a1c536d",
+    "output": "1b58912386889e0328a3787b7c73eee4a8f364342f3301d58754a7f9e9b0158e",
     "base": "src/board/settings.cpp",
     "input": "d4277f42087ab031ff2e72f0e550e982cd9d7dfb4c09f3a94d2d458097d0bc84",
     "edits": "changes/src/board/settings.cpp.json"
   },
   "src/board/settings.h": {
-    "output": "ada2c6ff7c447f7e264319200abf4e6a2fe3fe08b15b8b20af98f493462a99c5",
+    "output": "6695e8c89bbe76ad66035350fe8be40425b20b7fb0eed375dc0aa75aa6ec9230",
     "base": "src/board/settings.h",
     "input": "042d1412a6670a3833f33827755e08cb27c202a1e66b9e59a2283d7c350df794",
     "edits": "changes/src/board/settings.h.json"
@@ -150,8 +153,11 @@
     "base": "src/board/touch.h",
     "input": "4be308202de0cc0cf967cba70efd1aa0a3daa338b8b8807744263ac2a6100c79"
   },
+  "src/board/touch_guard.h": {
+    "output": "0b492630f1b8d5d13e606ffa29a69dbd6fc561c948f38758a973132804192682"
+  },
   "src/core/abyss.cpp": {
-    "output": "53af5791532573cad955d9a4545816d0f6adf6dc8b840b1467f501195046e230"
+    "output": "f9931779fbcc31f36ddee5a5824bab9a57d64e5b9aaf78489b1b8741ceb4d93d"
   },
   "src/core/font_gen.c": {
     "output": "d910b7fd4063983118d417a107fa1900e04b6ffd871fa0b3ce3d937d1c81f42e",
@@ -198,7 +204,7 @@
     "edits": "changes/src/core/tank.cpp.json"
   },
   "src/core/tank.h": {
-    "output": "3e6f80843e60f65a0d1b5d6dc0b36a548d284fcdee2785d00503b263c8d4c532",
+    "output": "875ac7784a0ece6dba678a065ff5180d4ebb863ee390516398ebfe83290e3850",
     "base": "src/core/ascii_tank.h",
     "input": "9ea639aa9d053c737a833a6cfbefb21d974e899ffaa5f8695b2df131f103500a",
     "edits": "changes/src/core/tank.h.json"
@@ -213,7 +219,7 @@
     "output": "4c98ee4460114cf4cf20b71b973616ad14e0402806d2a943022acad22e5216bb"
   },
   "src/main.cpp": {
-    "output": "a2cfe0ce439a19b23c872439820f22ca2813ee811c6114a458940b65be4b5ff9",
+    "output": "0ea1a74d069e0c8269326f832dcfa7ff556e6024791df8fb6ec2362ac32de5f6",
     "base": "src/main.cpp",
     "input": "402b9b30bd08916a7fb37f19dcd8db71525d441b3aab1d0a352c7030778f87bb",
     "edits": "changes/src/main.cpp.json"

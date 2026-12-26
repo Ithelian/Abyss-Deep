@@ -35,7 +35,14 @@ function sync(d){
  const fish=d.flist.map(([sp,sat])=>({id:codes.indexOf(sp),sat}));
  const changed=!live||d.garden!==live.garden||JSON.stringify(d.flist)!==JSON.stringify(live.flist);
  if(live&&modal.open&&JSON.stringify(fish.map(f=>f.id))!==JSON.stringify(state.fish.map(f=>f.id)))modal.close();
- if(d.whale&&!live?.whale)whaleAt=time;
+ if(live&&live.eventSerial!==d.eventSerial&&d.eventKind)toast(eventNames[d.eventKind]);
+ lastKind=d.eventKind||0;
+ eventDue=performance.now()+d.remaining*1000;
+ whaleDuration=d.whaleDuration||17.5;
+ whaleAt=d.whaleAge>=0?time-d.whaleAge:-100;
+ shoalAt=d.shoalAge>=0?time-d.shoalAge:-100;
+ bloomAt=d.bloomAge>=0?time-d.bloomAge:-100;
+ Object.assign(state,{autoEvents:!!d.autoEvents,eventSeconds:d.eventSeconds,lockTouch:!!d.lockTouch});
  live=d;
  Object.assign(state,{fish,garden:!!d.garden,sound:!!d.snd,tr:d.tr,page:d.page,net:d.ssid,city:d.city});
  for(let [key,val] of [['brightness',d.br],['volume',d.vo]]){
@@ -52,6 +59,7 @@ function sync(d){
  else if(current===3)system();
 }
 function marks(){
+ eventControls();
  all('.modes button').forEach((b,i)=>b.classList.toggle('chosen',i===state.page));
  all('.seg button').forEach((b,i)=>b.classList.toggle('chosen',i===state.tr));
  $('[data-act=prism]').setAttribute('aria-checked',!!state.tr);
@@ -110,7 +118,17 @@ async function action(k,i,b){
  case 'feed':send(k,0,1,()=>{feedAt=time;toast('已发送投喂')});break;
  case 'clear':send(k,0,1,()=>{cleanAt=time;toast('已发送换水')});break;
  case 'stir':send(k,0,1,()=>{stirAt=time;toast('水流已搅动')});break;
- case 'visit':case 'whale':modal.close();if(live.whale){toast('星尘鲸正在过境');break}send('whale',0,1,()=>toast('星尘鲸正在靠近'));break;
+ case 'randomNow':case 'visit':case 'whale':
+   modal.close();if(current!==0)navigate(0);send('event');break;
+ case 'auto':
+   state.autoEvents=!state.autoEvents;eventControls();
+   send('events',+state.autoEvents,state.eventSeconds);break;
+ case 'apply':{
+   const seconds=eventInput();if(!seconds)break;
+   eventDirty=false;state.eventSeconds=seconds;
+   send('events',+state.autoEvents,seconds,()=>toast('已提交 '+seconds+' 秒间隔'));break;
+ }
+ case 'lock':state.lockTouch=!state.lockTouch;eventControls();send('touchlock',+state.lockTouch);break;
  case 'book':openSheet('浮游图鉴',grid(false)+button('gallery',live.gallery?'退出设备图鉴':'在设备上查看图鉴','accent wide mt'));break;
  case 'gallery':modal.close();send(k);break;
  case 'drop':openSheet('确认放生','<p>放生'+(i?'所有':'一只')+species[focusSpecies]+'？</p><div class="line mt">'+button('fish:'+detailIndex,'取消','soft wide')+button('release:'+i,'确认放生','danger wide')+'</div>');break;
@@ -142,6 +160,7 @@ async function action(k,i,b){
  }
 }
 function startConsole(){
+ setInterval(eventClock,500);
  document.addEventListener('visibilitychange',()=>schedule(0));
  poll();
 }

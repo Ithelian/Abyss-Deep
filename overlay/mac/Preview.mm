@@ -46,7 +46,7 @@ struct Engine {
         info.bat_pct=a.percent;info.bat_v=a.volts;
     }
     Engine(){
-        abyss.begin_abyss();
+        abyss.begin_abyss(); abyss.seed_events(arc4random());
         info.time_ok=true;
         previewSky(0);previewPower(0);
         info.net_mode=1; info.net_connected=true; info.rssi=-58;
@@ -68,7 +68,7 @@ struct Engine {
                 break;
             case 'p':go(page-1);break;
             case 'n':go(page+1);break;
-            case 'b': inspect(-1);abyss.call_whale();break;
+            case 'b': inspect(-1);abyss.trigger_event();break;
             case 27:if(scene>0)inspect(0);break;
             case 'g': inspect(scene<0?0:-1); break;
             case '[': inspect(scene<=0?tank::INSPECTIONS:scene-1); break;
@@ -151,6 +151,7 @@ static Engine game;
     [bitmap drawInRect:self.bounds];
 }
 - (void)tick:(NSTimer*)timer {
+    if(game.flip){down=NO;pending=0;game.tankView().clear_cursor();}
     double stamp=now();
     if(down && game.scene!=0 && game.page==0 && (moved || stamp-start>.11))
         game.tankView().cursor_px(x,y,true,moved);
@@ -166,7 +167,7 @@ static Engine game;
         lastScene=game.scene;
         [self.picker selectItemAtIndex:game.scene+1];
         self.home.title=lastScene<0 ? @"图鉴 G" : @"回缸 G";
-        self.plusFish.title=lastScene==1 ? @"鲸游 A" : lastScene>0 ? @"放入 A" : @"加鱼 A";
+        self.plusFish.title=lastScene==1 ? @"随机 A" : lastScene>0 ? @"放入 A" : @"加鱼 A";
         self.reef.enabled=lastScene<0;
         self.reef.title=lastGarden ? @"深海 E" : @"花园 E";
         self.stir.enabled=self.feed.enabled=lastScene!=0 && lastScene!=1;
@@ -174,9 +175,9 @@ static Engine game;
         if(lastScene>=0)self.window.title=[@"幽光深海   ·   " stringByAppendingString:self.picker.titleOfSelectedItem];
         self.pagesBar.selectedSegment=game.page;
         self.hint.stringValue=@[lastScene==0 ? @"点选放大  ·  下拉菜单有更多生物  ·  G 回缸" :
-          lastScene==1 ? @"星尘鲸单向巡游  ·  A 在鱼缸里看  ·  Esc 返回图鉴" :
+          lastScene==1 ? @"星尘鲸单向巡游  ·  A 手动触发随机事件  ·  Esc 返回图鉴" :
           lastScene>0 ? (game.abyss.fish_count()>=tank::Tank::MAX_FISH ? @"鱼缸已满  ·  G 回缸后可减鱼" : @"Esc 返回图鉴  ·  A 放入鱼缸  ·  G 回到鱼缸") :
-          lastGarden ? @"E 无尽深海  ·  B 鲸游  ·  双击投喂  ·  长按互动  ·  0 重置" : @"E 深海花园  ·  B 鲸游  ·  双击投喂  ·  长按互动  ·  0 重置",
+          lastGarden ? @"E 无尽深海  ·  B 随机事件  ·  双击投喂  ·  长按互动  ·  0 重置" : @"E 深海花园  ·  B 随机事件  ·  双击投喂  ·  长按互动  ·  0 重置",
           @"点击两侧或按空格切换生物  ·  点击底部回缸",
           @"空格切换天气示例  ·  单击返回鱼缸",
           @"使用 Mac 本地时间  ·  单击返回鱼缸",
@@ -193,6 +194,7 @@ static Engine game;
     gfx::transform_point(x,y,game.flip);
 }
 - (void)mouseDown:(NSEvent*)e {
+    if(game.flip){pending=0;down=NO;return;}
     [self.window makeFirstResponder:self]; [self point:e];
     x0=x; y0=y; down=YES; moved=NO; start=now();
     volume=game.page==4 && pages::battery_volume_hit(x,y);
@@ -202,11 +204,13 @@ static Engine game;
 
 }
 - (void)mouseDragged:(NSEvent*)e {
+    if(game.flip){pending=0;down=NO;return;}
     [self point:e];
     if((x-x0)*(x-x0)+(y-y0)*(y-y0)>144)moved=YES;
     if(volume)game.info.volume=pages::battery_volume_from_px(x);
 }
 - (void)mouseUp:(NSEvent*)e {
+    if(game.flip){pending=0;down=NO;return;}
     [self mouseDragged:e]; down=NO; game.tankView().clear_cursor();
     if(volume)return;
     double stamp=now(),duration=stamp-start;
@@ -288,7 +292,7 @@ static Engine game;
     view.prevFish=makeControl(@"‹",'[',11,49);
     view.nextFish=makeControl(@"›",']',284,49);
     view.home=makeControl(@"回缸 G",'g',333,85);
-    makeControl(@"鲸游 B",'b',418,85);
+    makeControl(@"随机 B",'b',418,85);
     view.pagesBar=[NSSegmentedControl segmentedControlWithLabels:@[@"鱼缸",@"状态",@"天气",@"时间",@"电量"]
       trackingMode:NSSegmentSwitchTrackingSelectOne target:view action:@selector(selectPage:)];
     view.pagesBar.frame=NSMakeRect(13,72,486,30);
@@ -467,7 +471,7 @@ int main(int argc,char **argv){
                 int count=game.abyss.fish_count()+(i!=1);
                 game.command('a');
                 assert(game.scene==-1 && game.abyss.fish_count()==count);
-                if(i==1)assert(game.abyss.whale_active());
+                if(i==1)assert(game.abyss.event_serial()==1);
                 else assert(game.abyss.fish_species(count-1)==tank::newSpecies[i-1]);
             }
             game.command('0');
@@ -480,7 +484,7 @@ int main(int argc,char **argv){
             puts("Five resident slots. Capacity and gallery verified.");
             assert(!game.abyss.garden());
             game.command('e');assert(game.abyss.garden());
-            game.command('b');assert(game.abyss.whale_active());
+            assert(game.abyss.call_whale());
             game.command('e');assert(!game.abyss.garden() && game.abyss.whale_active());
             game.command('e');assert(game.abyss.garden() && game.abyss.whale_active());
             assert(!game.abyss.call_whale());
@@ -489,15 +493,17 @@ int main(int argc,char **argv){
                 game.abyss.step(1.f/30);
             }
             assert(!game.abyss.whale_active() && game.abyss.fish_count()==5);
-            for(int i=0;i<181*30 && !game.abyss.whale_active();i++)game.abyss.step(1.f/30);
-            assert(game.abyss.whale_active() && game.abyss.fish_count()==5);
             tank::Tank fresh;fresh.begin_abyss();
             assert(!fresh.add_fish(14));
             assert(!fresh.add_fish(tank::SP_WHALE));
-            int ticks=0;
-            while(!fresh.whale_active() && ticks++<66*30)fresh.step(1.f/30);
-            assert(fresh.whale_active() && ticks>=35*30 && ticks<=65*30+1);
-            puts("Whale passed, left, and returned automatically at full capacity.");
+            fresh.configure_events(false,3);
+            for(int i=0;i<6000;i++)fresh.step(.05f);
+            assert(!fresh.whale_active() && fresh.event_serial()==0);
+            fresh.configure_events(true,3);
+            for(int i=0;i<59;i++)fresh.step(.05f);
+            assert(fresh.event_serial()==0);fresh.step(.05f);
+            assert(fresh.event_serial()==1);
+            puts("Event timer, disable, manual and whale passage verified.");
             game.command('g');game.command(']');assert(game.scene==1);
             game.command('[');assert(game.scene==0);
             game.command('g');assert(game.abyss.fish_count()==5);
@@ -513,7 +519,7 @@ int main(int argc,char **argv){
             puts("Bare tank pixels match for the deep tank, controls and return from status. All tests passed.");return 0;
         }
         if(argc==1)game.go(pages::PAGE_STATUS);
-        if(argc==2 && !strcmp(argv[1],"--whale"))game.command('b');
+        if(argc==2 && !strcmp(argv[1],"--whale"))game.inspect(1);
         if(argc==2 && !strcmp(argv[1],"--gallery"))game.inspect(0);
         NSApplication *app=[NSApplication sharedApplication];
         [app setActivationPolicy:NSApplicationActivationPolicyRegular];

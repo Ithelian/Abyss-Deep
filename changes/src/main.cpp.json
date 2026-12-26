@@ -3,7 +3,7 @@
     "start": 1,
     "remove": 1,
     "insert": [
-      "// 双击棱镜喂食；左右倾斜切页（鱼缸 / 状态 / 天气 / 时间 / 电量）；按住鱼缸可摸鱼；\n"
+      "// 直看模式双击喂食，棱镜模式锁定触摸；左右倾斜切页（鱼缸 / 状态 / 天气 / 时间 / 电量）；按住鱼缸可摸鱼；\n"
     ]
   },
   {
@@ -18,6 +18,14 @@
     "remove": 0,
     "insert": [
       "#include <sys/time.h>\n"
+    ]
+  },
+  {
+    "start": 20,
+    "remove": 0,
+    "insert": [
+      "#include \"board/touch_guard.h\"\n",
+      "#include <esp_random.h>\n"
     ]
   },
   {
@@ -120,6 +128,8 @@
       "    s_have_save=tank_store_load(s_saved,&s_saved_epoch);\n",
       "    s_starve_done=false;\n",
       "    s_tank.begin_abyss(-1,s_have_save?&s_saved:nullptr);\n",
+      "    s_tank.seed_events(esp_random());\n",
+      "    s_tank.configure_events(s_cfg.autoEvents,s_cfg.eventSeconds);\n",
       "    if(s_cfg.garden)s_tank.rescape();\n",
       "    s_info.status_fish=0;\n"
     ]
@@ -144,10 +154,10 @@
       "    settings_save(s_cfg);\n",
       "}\n",
       "\n",
-      "void pass_whale(){\n",
+      "void draw_event(){\n",
       "    inspect(-1);\n",
       "    if(s_page!=pages::PAGE_TANK)goto_page(pages::PAGE_TANK,1);\n",
-      "    s_tank.call_whale();\n",
+      "    s_tank.trigger_event();\n",
       "}\n",
       "\n"
     ]
@@ -198,7 +208,17 @@
     "insert": [
       "    sn.gallery=s_scene>=0;\n",
       "    sn.garden=s_tank.garden();\n",
-      "    sn.whale=s_tank.whale_active();\n"
+      "    sn.whale=s_tank.whale_active();\n",
+      "    sn.autoEvents=s_tank.automatic_events();\n",
+      "    sn.eventSeconds=s_tank.event_seconds();\n",
+      "    sn.eventKind=int(s_tank.last_event());\n",
+      "    sn.eventSerial=s_tank.event_serial();\n",
+      "    sn.remaining=s_tank.remaining_seconds();\n",
+      "    sn.whaleAge=s_tank.event_age(tank::Tank::Whale);\n",
+      "    sn.shoalAge=s_tank.event_age(tank::Tank::Shoal);\n",
+      "    sn.bloomAge=s_tank.event_age(tank::Tank::Bloom);\n",
+      "    sn.whaleDuration=s_tank.whale_duration();\n",
+      "    sn.lockTouch=s_cfg.lockTouch;\n"
     ]
   },
   {
@@ -261,7 +281,18 @@
     "remove": 0,
     "insert": [
       "            case NCMD_GALLERY: toggle_gallery();break;\n",
-      "            case NCMD_WHALE: pass_whale(); break;\n"
+      "            case NCMD_EVENT: draw_event(); break;\n",
+      "            case NCMD_EVENT_CONFIG:\n",
+      "                if(m.v2>=1 && m.v2<=tank::Tank::maxInterval){\n",
+      "                    s_cfg.autoEvents=bool(m.v);s_cfg.eventSeconds=m.v2;\n",
+      "                    s_tank.configure_events(s_cfg.autoEvents,m.v2);\n",
+      "                    settings_save(s_cfg);\n",
+      "                }\n",
+      "                break;\n",
+      "            case NCMD_TOUCH_LOCK:\n",
+      "                s_cfg.lockTouch=bool(m.v);\n",
+      "                settings_save(s_cfg);\n",
+      "                break;\n"
     ]
   },
   {
@@ -282,6 +313,43 @@
     "insert": []
   },
   {
+    "start": 425,
+    "remove": 0,
+    "insert": [
+      "bool touch_locked(){return TouchGuard::locked(s_transform,s_cfg.lockTouch);}\n"
+    ]
+  },
+  {
+    "start": 426,
+    "remove": 0,
+    "insert": [
+      "    static TouchGuard gate;\n",
+      "    const bool locked=touch_locked();\n"
+    ]
+  },
+  {
+    "start": 428,
+    "remove": 1,
+    "insert": [
+      "    if(locked){\n",
+      "        s_touch_latch.have=false;\n",
+      "    }else if (s_touch_latch.have && !s_touch.down) {\n"
+    ]
+  },
+  {
+    "start": 437,
+    "remove": 0,
+    "insert": [
+      "    auto result=gate.check(now,locked,pressed,s_touch.down);\n",
+      "    if(result==TouchGuard::Block){\n",
+      "        if(s_touch.cursorActive)s_tank.clear_cursor();\n",
+      "        s_touch=TouchState{};s_touch_latch=TouchLatch{};\n",
+      "        return;\n",
+      "    }\n",
+      "    if(result==TouchGuard::Hold)return;\n"
+    ]
+  },
+  {
     "start": 449,
     "remove": 1,
     "insert": []
@@ -299,7 +367,14 @@
     ]
   },
   {
-    "start": 483,
+    "start": 477,
+    "remove": 1,
+    "insert": [
+      "        const uint32_t dur = gate.lastDown - s_touch.t0;\n"
+    ]
+  },
+  {
+    "start": 481,
     "remove": 4,
     "insert": []
   },
@@ -319,7 +394,7 @@
       "        }\n",
       "        if(s_page==pages::PAGE_TANK && dur<=430 && sy>=62 && sy>2*sx){\n",
       "            s_touch.pend=false;\n",
-      "            if(ady<0)change_scene(); else pass_whale();\n"
+      "            if(ady<0)change_scene(); else draw_event();\n"
     ]
   },
   {
@@ -338,6 +413,13 @@
     "remove": 1,
     "insert": [
       "                goto_page(pages::PAGE_TANK, -1);\n"
+    ]
+  },
+  {
+    "start": 511,
+    "remove": 0,
+    "insert": [
+      "                    if(!gate.allowFeed(now,s_touch.pt,s_touch.t0))return;\n"
     ]
   },
   {
@@ -385,6 +467,7 @@
       "        inspect(0);\n",
       "        if(!s_gallery)return;\n",
       "        s_gallery->begin_abyss();\n",
+      "        s_gallery->configure_events(false,120);\n",
       "        while(s_gallery->fish_count()<count && s_gallery->add_fish()){}\n",
       "        if(s_tank.garden())s_gallery->rescape();\n",
       "        s_scene=-1;\n",
@@ -404,7 +487,7 @@
     "start": 669,
     "remove": 0,
     "insert": [
-      "        if(testing && (ch=='b'||ch=='B')){s_gallery->call_whale();continue;}\n",
+      "        if(testing && (ch=='b'||ch=='B')){s_gallery->trigger_event();continue;}\n",
       "        if(testing && (ch=='e'||ch=='E')){s_gallery->rescape();continue;}\n",
       "        if(testing && ch!='i' && ch!='\\r' && ch!='\\n')bench(false);\n"
     ]
@@ -452,7 +535,7 @@
     "start": 691,
     "remove": 0,
     "insert": [
-      "                if(s_scene==1){pass_whale();break;}\n",
+      "                if(s_scene==1){draw_event();break;}\n",
       "                if(s_scene>0){\n",
       "                    if(s_tank.add_fish(tank::newSpecies[s_scene-1])){inspect(-1);save_tank_now();}\n",
       "                    break;\n",
@@ -464,7 +547,7 @@
     "start": 697,
     "remove": 1,
     "insert": [
-      "            case 'B': case 'b': pass_whale(); break;\n",
+      "            case 'B': case 'b': draw_event(); break;\n",
       "            case 'E': case 'e': change_scene(); show_toast(\"换景完成\"); break;\n"
     ]
   },
@@ -473,7 +556,7 @@
     "remove": 3,
     "insert": [
       "                    \"命令: 1-5 切页 | n/p 下/上一页 | f 撒食 | x 画面翻转 | s 声音 | +/- 音量 | \"\n",
-      "                    \"v 音量查询 | w 搅水 | c 单击中间 | a/r 加/减鱼 | q 换水 | e 换景 | b 鲸游 | g 图鉴 | t IMU 调试 | \"\n",
+      "                    \"v 音量查询 | w 搅水 | c 单击中间 | a/r 加/减鱼 | q 换水 | e 换景 | b 随机事件 | g 图鉴 | t IMU 调试 | \"\n",
       "                    \"j/l/u 临时三四五只 | 0 返回 | i 状态 | h 帮助\");\n"
     ]
   },
@@ -509,7 +592,7 @@
     "start": 785,
     "remove": 1,
     "insert": [
-      "    Serial.println(\"命令: 1-5 切页 | n/p 下/上一页 | f 撒食 | x 画面翻转 | s 声音 | +/- 音量 | v 音量查询 | w 搅水 | c 单击中间 | a/r 加/减鱼 | q 换水 | e 换景 | b 鲸游 | g 图鉴 | t IMU 调试 | j/l/u 临时三四五只 | 0 返回 | i 状态 | h 帮助\");\n"
+      "    Serial.println(\"命令: 1-5 切页 | n/p 下/上一页 | f 撒食 | x 画面翻转 | s 声音 | +/- 音量 | v 音量查询 | w 搅水 | c 单击中间 | a/r 加/减鱼 | q 换水 | e 换景 | b 随机事件 | g 图鉴 | t IMU 调试 | j/l/u 临时三四五只 | 0 返回 | i 状态 | h 帮助\");\n"
     ]
   },
   {
@@ -610,6 +693,13 @@
       "            // A sub-tick wake-up overrun should not shift every future frame.\n",
       "            // Never attempt a burst after a long draw, a page transition or serial profiling.\n",
       "            if(left < -2) next_frame = t;\n"
+    ]
+  },
+  {
+    "start": 930,
+    "remove": 1,
+    "insert": [
+      "        if (!touch_locked() && !s_touch.down) {\n"
     ]
   },
   {

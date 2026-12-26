@@ -7,3 +7,4 @@ docs/index.html linguist-generated=true
 tools/manifest.json linguist-generated=true
 
 overlay/src/board/console_gz.inc linguist-generated=true
+docs/encounters.html linguist-generated=true

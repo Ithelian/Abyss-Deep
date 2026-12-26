@@ -10,6 +10,9 @@
     "start": 10,
     "remove": 1,
     "insert": [
+      "    bool lockTouch=false;\n",
+      "    bool autoEvents=true;\n",
+      "    uint32_t eventSeconds=120;\n",
       "    bool garden = false;\n"
     ]
   }

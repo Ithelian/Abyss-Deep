@@ -10,6 +10,10 @@
     "start": 21,
     "remove": 1,
     "insert": [
+      "    s.lockTouch=p.getBool(\"lockTouch\",false);\n",
+      "    s.autoEvents=p.getBool(\"autoEvents\",true);\n",
+      "    s.eventSeconds=p.getUInt(\"eventSec\",120);\n",
+      "    if(!s.eventSeconds || s.eventSeconds>tank::Tank::maxInterval)s.eventSeconds=120;\n",
       "    s.garden = p.getBool(\"garden\", false);\n"
     ]
   },
@@ -22,6 +26,9 @@
     "start": 37,
     "remove": 1,
     "insert": [
+      "    p.putBool(\"lockTouch\",s.lockTouch);\n",
+      "    p.putBool(\"autoEvents\",s.autoEvents);\n",
+      "    p.putUInt(\"eventSec\",s.eventSeconds);\n",
       "    p.putBool(\"garden\", s.garden);\n"
     ]
   }

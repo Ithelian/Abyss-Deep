@@ -3,7 +3,7 @@
     "start": 30,
     "remove": 0,
     "insert": [
-      "    NCMD_WHALE,\n",
+      "    NCMD_EVENT, NCMD_EVENT_CONFIG, NCMD_TOUCH_LOCK,\n",
       "    NCMD_GALLERY,\n"
     ]
   },
@@ -17,6 +17,10 @@
     "remove": 1,
     "insert": [
       "        transform = 0;\n",
+      "    bool autoEvents=true,lockTouch=false;\n",
+      "    int eventSeconds=120,remaining=120,eventKind=0;\n",
+      "    uint32_t eventSerial=0;\n",
+      "    float whaleAge=-1,shoalAge=-1,bloomAge=-1,whaleDuration=0;\n",
       "    bool garden=false, whale=false, gallery=false;\n"
     ]
   },

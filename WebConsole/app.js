@@ -19,7 +19,7 @@ const species=['幽蓝蝠鲼','紫月水母','极光栉水母','烟花水母','�
 const colors=['#63e7ff','#bb91ff','#60ffe2','#ff948b','#ff73b1','#ffb087','#71beff'];
 const about=['宽大的胸鳍像两片缓慢起伏的翼。转弯时，靠近你的那侧会抬高，长尾顺着水流弯曲。','每次伞盖收紧，触须都会稍晚一步跟上。紫色的光沿伞缘流动，舒展开时又逐渐变淡。','细密的彩色光点沿栉板依次掠过，转身时能透过身体看见远侧的光带。','细长的触手从中心向外散开。伞缘的暖色光点跟随收缩，像一朵在深水中绽开的烟花。','宽阔的伞盖下拖着长长的口腕，悬停时像几条被暗流托起的丝带。','耳朵一样的小鳍交替摆动，柔软的腕膜收放，让它在水中轻轻起伏。','这位过境访客只向前游动。巨大的身影掠过后，尾流会卷起一片海洋雪。它不占用鱼缸名额。'];
 const pages=['鱼缸','状态','天气','时间','电量'],tabs=['home','control','network','system'];
-const state={fish:[{id:0,sat:78},{id:1,sat:66}],garden:false,brightness:85,volume:15,sound:true,tr:0,page:0,net:'Abyss_2.4G',city:'北京'};
+const state={autoEvents:true,eventSeconds:120,lockTouch:false,fish:[{id:0,sat:78},{id:1,sat:66}],garden:false,brightness:85,volume:15,sound:true,tr:0,page:0,net:'Abyss_2.4G',city:'北京'};
 let current=0,selected=0,qty=1,detailIndex=0,foodTimer,noticeTimer,modal=$('#modal'),time=0;
 const fmt=n=>String(n).padStart(2,'0'),avg=()=>Math.round(state.fish.reduce((a,f)=>a+f.sat,0)/state.fish.length);
 function toast(s){let m=$('.msg');m.textContent=s;m.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>m.hidden=true,2200)}
@@ -46,7 +46,7 @@ function mobileMode(active){
 }
 mobileMode(location.hash==='#phone');
 $('#wifi').innerHTML=svg('wifi');$('#power').innerHTML='86%'+svg('bat');$('#env').innerHTML=svg('waves')+'当前环境';$('.expand').innerHTML=svg('expand');
-$('.tools').innerHTML=['投喂','搅水','换水','星尘鲸过境','浮游图鉴'].map((label,i)=>{let k=['feed','stir','clear','whale','book'][i];return '<button data-act="'+k+'" style="--t:'+['#ffbd80','#67dcff','#67efd3','#86bfff','#bd9aff'][i]+'">'+svg(k,48)+'<span>'+label+'</span></button>'}).join('');
+$('.tools').innerHTML=['投喂','搅水','换水','随机事件','浮游图鉴'].map((label,i)=>{let k=['feed','stir','clear','whale','book'][i];return '<button data-act="'+k+'" style="--t:'+['#ffbd80','#67dcff','#67efd3','#86bfff','#bd9aff'][i]+'">'+svg(k,48)+'<span>'+label+'</span></button>'}).join('');
 function openSheet(title,html,back=''){
  modal.innerHTML='<div class="modalHead line"><div class="row">'+(back?button(back,svg('prev'),'textbtn'):'')+'<h2>'+title+'</h2></div><button class="circle" data-act="close" aria-label="关闭">'+svg('close')+'</button></div><div class="modalBody">'+html+'</div>';
  if(!modal.open)modal.showModal();modal.scrollTop=0;$('.msg').hidden=true;
@@ -68,22 +68,72 @@ const panel=(title,content)=>'<div class="panel"><h3>'+title+'</h3>'+content+'</
 const info=rows=>'<div class="info">'+rows.map(([l,v])=>'<div><span>'+l+'</span><b>'+v+'</b></div>').join('')+'</div>';
 function toggle(label,k,val){return '<button class="switch" aria-label="'+label+'" data-act="'+k+'" role="switch" aria-checked="'+val+'"><i></i></button>'}
 function slider(k,title,ico,lo){return '<div class="line"><h3 class="row">'+svg(ico)+title+'</h3><b class="value" id="'+k+'Value">'+state[k]+'%</b></div><div class="row slider">'+(lo?'':'<button aria-label="减小音量" data-act="vol:-5">'+svg('minus')+'</button>')+'<input type="range" min="'+lo+'" max="100" step="5" id="'+k+'" aria-label="'+title+'" value="'+state[k]+'" style="--p:'+(state[k]-lo)/(100-lo)*100+'%">'+(lo?'':'<button aria-label="增大音量" data-act="vol:5">'+svg('add')+'</button>')+'</div>'}
+const eventNames=['','星尘鲸过境','幽光鱼群','浮游星潮'];
+let eventDue=performance.now()+120000,lastKind=0,eventDirty=false;
+function eventPanel(){
+ return '<div class="panel encounters"><div class="line"><h3 class="row">'+svg('whale',48)+'随机事件</h3>'+toggle('自动随机事件','auto',state.autoEvents)+'</div>'+
+ '<div class="line mt"><label for="seconds" class="sub">触发间隔</label><div class="row"><input id="seconds" type="number" min="1" max="86400" step="1" inputmode="numeric" value="'+state.eventSeconds+'">秒'+button('apply','保存','soft')+'</div></div>'+
+ '<p id="countdown" class="hint" aria-live="off"></p><p class="hint">星尘鲸过境 · 幽光鱼群 · 浮游星潮</p>'+button('randomNow','手动触发一次','accent wide mt')+'</div>';
+}
+function eventControls(){
+ if(current!==1||!$('#seconds'))return;
+ const locked=!!state.tr||state.lockTouch;
+ const guard=$('[data-act=lock]');
+ guard.setAttribute('aria-checked',locked);guard.disabled=!!state.tr;
+ $('#lockHint').textContent=state.tr?'棱镜模式已自动锁定触屏。切回正常直看可解除，按键和手机仍可操作。':locked?'触屏已锁定，按键和手机仍可操作。':'直看模式下可独立锁定触屏，避免棱镜压屏误触。';
+ $('[data-act=auto]').setAttribute('aria-checked',state.autoEvents);
+ if(!eventDirty&&document.activeElement!==$('#seconds'))$('#seconds').value=state.eventSeconds;
+ eventClock();
+}
+function eventClock(){
+ if(current!==1||!$('#countdown'))return;
+ const next=state.autoEvents?'下次触发约 '+max(0,Math.ceil((eventDue-performance.now())/1000))+' 秒后':'自动已关闭，仍可手动触发';
+ const txt=next+(lastKind?' · 上次为'+eventNames[lastKind]:'');
+ if($('#countdown').textContent!==txt)$('#countdown').textContent=txt;
+}
+function eventInput(){
+ const value=$('#seconds').value;
+ if(!/^[0-9]+$/.test(value)||+value<1||+value>86400){toast('请输入 1 至 86400 的整数秒数');$('#seconds').focus();return 0}
+ return +value;
+}
+document.addEventListener('input',e=>{if(e.target.id==='seconds')eventDirty=true});
+document.addEventListener('keydown',e=>{if(e.target.id==='seconds'&&e.key==='Enter')$('[data-act=apply]').click()});
+
 function controls(){
- $('#control').innerHTML=pageTitle('设备控制','模拟屏幕 · 240 × 240')+'<div class="cards"><div class="panel"><div class="line"><h3 class="row">'+svg('screen')+'屏幕页面</h3><span class="value" id="pageNow">'+pages[state.page]+(state.page>1?' · 样张':'')+'</span></div><div class="view"><canvas id="display"></canvas></div><div class="modes">'+pages.map((p,i)=>button('pg:'+i,svg(['fish','status','sun','clock','bat'][i])+p,state.page===i?'chosen':'')).join('')+'</div><div class="line mt">'+button('turn:-1',svg('prev')+'上一页','textbtn')+button('turn:1','下一页'+svg('next'),'textbtn')+'</div></div><div class="stack"><div class="panel">'+slider('volume','音量','sound',0)+'<div class="line"><span class="sub">环境水声与音效</span>'+toggle('声音','sound',state.sound)+'</div></div><div class="panel">'+slider('brightness','屏幕亮度','sun',10)+'<p class="hint">夜间 22:00–07:00 自动调低至 55%</p></div><div class="panel"><div class="line"><h3 class="row">'+svg('prism')+'棱镜模式</h3>'+toggle('棱镜模式','prism',state.tr!==0)+'</div><div class="seg">'+['正常直看','左右镜像','上下翻转','旋转 180°'].map((s,i)=>button('tr:'+i,s,state.tr===i?'chosen':'')).join('')+'</div><p class="hint">使用 30 mm 分光棱镜时，通常选择「上下翻转」。</p></div></div></div>'
+ eventDirty=false;
+ $('#control').innerHTML=pageTitle('设备控制','模拟屏幕 · 240 × 240')+'<div class="cards"><div class="panel"><div class="line"><h3 class="row">'+svg('screen')+'屏幕页面</h3><span class="value" id="pageNow">'+pages[state.page]+(state.page>1?' · 样张':'')+'</span></div><div class="view"><canvas id="display"></canvas></div><div class="modes">'+pages.map((p,i)=>button('pg:'+i,svg(['fish','status','sun','clock','bat'][i])+p,state.page===i?'chosen':'')).join('')+'</div><div class="line mt">'+button('turn:-1',svg('prev')+'上一页','textbtn')+button('turn:1','下一页'+svg('next'),'textbtn')+'</div></div><div class="stack">'+eventPanel()+'<div class="panel">'+slider('volume','音量','sound',0)+'<div class="line"><span class="sub">环境水声与音效</span>'+toggle('声音','sound',state.sound)+'</div></div><div class="panel">'+slider('brightness','屏幕亮度','sun',10)+'<p class="hint">夜间 22:00–07:00 自动调低至 55%</p></div><div class="panel"><div class="line"><h3 class="row">'+svg('prism')+'棱镜模式</h3>'+toggle('棱镜模式','prism',state.tr!==0)+'</div><div class="seg">'+['正常直看','左右镜像','上下翻转','旋转 180°'].map((s,i)=>button('tr:'+i,s,state.tr===i?'chosen':'')).join('')+'</div><div class="line mt"><h3>锁定触屏</h3>'+toggle('锁定触屏','lock',false)+'</div><p class="hint" id="lockHint"></p></div></div></div>'
+ eventControls()
 }
 function network(){
  $('#network').innerHTML=pageTitle('网络设置','本地模拟')+'<div class="cards"><div class="stack"><div class="panel"><h3>当前网络</h3><canvas class="statusIcon" id="signal"></canvas><div class="statusTitle">'+(escapeText(state.net)||'等待配网')+'</div>'+info([['信号强度',state.net?'−58 dBm':'—'],['IP 地址',state.net?'192.168.1.23':'192.168.4.1'],['局域网域名','cybertank.local'],['天气城市',state.city]])+'</div>'+panel('重新配网','<p class="hint">清除模拟连接，预览鱼缸开启配网热点后的状态。</p>'+button('resetNet','清除网络设置','danger mt wide'))+'</div><div class="panel"><div class="line"><h3>选择 Wi-Fi</h3>'+button('scan',svg('wifi')+'扫描网络','textbtn')+'</div><div class="networks"></div><div class="group"><label>Wi-Fi 名称<input id="ssid" maxlength="32" value="'+escapeText(state.net)+'" placeholder="选择或输入演示网络"></label><label>Wi-Fi 密码<input disabled placeholder="预览模式无需输入密码"></label><label>天气城市<select id="city">'+cities.map(s=>'<option '+(state.city===s?'selected':'')+'>'+s+'</option>').join('')+'</select></label>'+button('connect','模拟连接','accent wide')+'<p class="hint">仅演示页面流程，不扫描真实网络，也不会修改鱼缸的配网信息。</p></div></div></div>'
 }
 function clockNow(){return new Date().toTimeString().slice(0,8)}
 function system(){
- $('#system').innerHTML=pageTitle('系统状态','本地模拟')+'<div class="cards"><div class="stack"><div class="panel"><div class="line"><h3>电源</h3><span class="sub">电池供电</span></div><canvas id="orb" class="statusIcon"></canvas>'+info([['电池电压','4.08 V'],['当前亮度',state.brightness+'%']])+'</div>'+panel('鱼缸状态',info([['缸内生物',state.fish.length+' / 5'],['平均饱食度',avg()+'%'],['最低饱食度',min(...state.fish.map(f=>f.sat))+'%'],['屏幕页面',pages[state.page]]]))+'</div><div class="stack">'+panel('环境',info([['时间','<i id="currentTime" style="font-style:normal">'+clockNow()+'</i>'],['天气',state.city+' · 多云 7°'],['当前环境',state.garden?'深海花园':'无尽深海']]))+panel('固件与硬件',info([['固件版本','1.2.3-abyss.11'],['本次重启原因','上电启动'],['运行时间','<span id="uptime">00:00:00</span>'],['芯片','ESP32-S3'],['空闲内部内存','42 KB'],['PSRAM','8 MB'],['Flash','16 MB'],['MAC 地址','02:00:00:00:00:01']]))+'</div></div>'
+ $('#system').innerHTML=pageTitle('系统状态','本地模拟')+'<div class="cards"><div class="stack"><div class="panel"><div class="line"><h3>电源</h3><span class="sub">电池供电</span></div><canvas id="orb" class="statusIcon"></canvas>'+info([['电池电压','4.08 V'],['当前亮度',state.brightness+'%']])+'</div>'+panel('鱼缸状态',info([['缸内生物',state.fish.length+' / 5'],['平均饱食度',avg()+'%'],['最低饱食度',min(...state.fish.map(f=>f.sat))+'%'],['屏幕页面',pages[state.page]]]))+'</div><div class="stack">'+panel('环境',info([['时间','<i id="currentTime" style="font-style:normal">'+clockNow()+'</i>'],['天气',state.city+' · 多云 7°'],['当前环境',state.garden?'深海花园':'无尽深海']]))+panel('固件与硬件',info([['固件版本','1.2.3-abyss.13'],['本次重启原因','上电启动'],['运行时间','<span id="uptime">00:00:00</span>'],['芯片','ESP32-S3'],['空闲内部内存','42 KB'],['PSRAM','8 MB'],['Flash','16 MB'],['MAC 地址','02:00:00:00:00:01']]))+'</div></div>'
 }
 function navigate(i){current=i;all('nav button').forEach((b,j)=>{b.classList.toggle('active',i===j);b.setAttribute('aria-current',i===j?'page':'false');$('#'+tabs[j]).hidden=j!==i});[updateHome,controls,network,system][i]();window.scrollTo(0,0)}
 function setSlider(input,val){input.value=val;state[input.id]=+input.value;$('#'+input.id+'Value').textContent=input.value+'%';input.style.setProperty('--p',100*(input.value-input.min)/(input.max-input.min)+'%')}
 document.addEventListener('input',e=>{if(e.target.type==='range')setSlider(e.target,e.target.value)});
 function full(){zen=!zen;$('.hero').classList.toggle('zen',zen);$('.expand').innerHTML=svg(zen?'close':'expand');$('.expand').setAttribute('aria-label',zen?'退出全屏':'全屏观赏')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&zen)full()});
-function whale(){if(time-whaleAt<12){toast('星尘鲸正在过境');return}whaleAt=time;toast('星尘鲸正在靠近')}
+function whale(){
+ let available=[1,2,3].filter(i=>time>=[0,whaleAt+whaleDuration,shoalAt+9,bloomAt+8][i]);
+ let pool=available.filter(i=>i!==lastKind);
+ if(!pool.length)pool=available.length?available:[lastKind===2?3:2];
+ lastKind=pool[Math.floor(Math.random()*pool.length)];
+ if(lastKind===1)whaleAt=time;
+ if(lastKind===2)shoalAt=time;
+ if(lastKind===3)bloomAt=time;
+ toast(eventNames[lastKind]);eventClock()
+}
+setInterval(()=>{
+ if(state.autoEvents&&performance.now()>=eventDue){
+   const period=state.eventSeconds*1000;
+   eventDue+=period*(1+Math.floor((performance.now()-eventDue)/period));
+   whale()
+ }
+ eventClock()
+},200);
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
  const [k,param]=b.dataset.act.split(':'),i=Number(param);
@@ -97,9 +147,12 @@ document.addEventListener('click',e=>{
  case 'feed':feedAt=time;let fullNow=avg()===100;state.fish.forEach(f=>f.sat=min(100,f.sat+12));updateHome();toast(fullNow?'大家都已经吃饱了':'已投喂 · 平均饱食度 '+avg()+'%');break;
  case 'stir':stirAt=time;toast('水流已搅动');break;
  case 'clear':cleanAt=time;toast('正在换水');clearTimeout(foodTimer);foodTimer=setTimeout(()=>toast('换水完成'),1900);break;
- case 'whale':whale();break;
+ case 'randomNow':case 'whale':if(current!==0)navigate(0);whale();break;
+ case 'auto':state.autoEvents=!state.autoEvents;eventDue=performance.now()+state.eventSeconds*1000;eventControls();break;
+ case 'apply':{const seconds=eventInput();if(!seconds)break;if(seconds!==state.eventSeconds)eventDue=performance.now()+seconds*1000;state.eventSeconds=seconds;eventDirty=false;eventControls();toast('间隔已设为 '+seconds+' 秒');break}
+ case 'lock':state.lockTouch=!state.lockTouch;eventControls();break;
  case 'book':openSheet('浮游图鉴',grid(false));break;
- case 'bio':openSheet(species[i],portrait(i,'largeArt')+'<p>'+about[i]+'</p>'+button(i===6?'visit':'add:'+i,i===6?'召唤星尘鲸':state.fish.length===5?'已满缸 · 查看缸内生物':'添加到鱼缸','accent wide mt'),'book');break;
+ case 'bio':openSheet(species[i],portrait(i,'largeArt')+'<p>'+about[i]+'</p>'+button(i===6?'visit':'add:'+i,i===6?'触发随机事件':state.fish.length===5?'已满缸 · 查看缸内生物':'添加到鱼缸','accent wide mt'),'book');break;
  case 'visit':modal.close();whale();break;
  case 'fish':inspect(i);break;
  case 'drop':{let id=state.fish[detailIndex].id;openSheet('确认放生','<p>放生'+(i?'所有':'这一只')+species[id]+'？放生后会腾出鱼缸空间。</p><div class="line mt">'+button('fish:'+detailIndex,'取消','soft wide')+button('release:'+i,'确认放生','danger wide')+'</div>');break}
@@ -110,7 +163,7 @@ document.addEventListener('click',e=>{
  case 'place':for(let j=0;j<qty&&state.fish.length<5;j++)state.fish.push({id:selected===6?Math.floor(Math.random()*6):selected,sat:80});updateHome();modal.close();toast('已添加 '+qty+' 只生物');break;
  case 'vol':setSlider($('#volume'),state.volume+i);break;
  case 'sound':state.sound=!state.sound;b.setAttribute('aria-checked',state.sound);break;
- case 'prism':case 'tr':state.tr=k==='tr'?i:(state.tr?0:2);all('.seg button').forEach((el,j)=>el.classList.toggle('chosen',state.tr===j));$('[data-act=prism]').setAttribute('aria-checked',!!state.tr);break;
+ case 'prism':case 'tr':state.tr=k==='tr'?i:(state.tr?0:2);all('.seg button').forEach((el,j)=>el.classList.toggle('chosen',state.tr===j));$('[data-act=prism]').setAttribute('aria-checked',!!state.tr);eventControls();break;
  case 'turn':case 'pg':state.page=k==='pg'?i:(state.page+i+5)%5;all('.modes button').forEach((el,j)=>el.classList.toggle('chosen',state.page===j));$('#pageNow').textContent=pages[state.page]+(state.page>1?' · 样张':'');break;
  case 'scan':$('.networks').innerHTML=['Abyss_2.4G','DeepBlue','Coral_Guest'].map((v,j)=>button('ssid:'+j,'<span class="row">'+svg('wifi')+v+'</span><small>−'+[58,65,78][j]+' dBm</small>','')).join('');break;
  case 'ssid':$('#ssid').value=b.querySelector('span').textContent;break;

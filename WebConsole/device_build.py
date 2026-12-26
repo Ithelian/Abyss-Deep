@@ -7,7 +7,7 @@ def render():
     app=read('app.js')
     def section(a,b):return app[app.index(a):app.index(b,app.index(a))]
     # Keep the preview-only data and simulated events out of the firmware.
-    common=section('const $=', 'const state=')+'''const state={fish:[],garden:false,brightness:100,volume:0,sound:false,tr:0,page:0,net:'',city:''};
+    common=section('const $=', 'const state=')+'''const state={autoEvents:true,eventSeconds:120,lockTouch:false,fish:[],garden:false,brightness:100,volume:0,sound:false,tr:0,page:0,net:'',city:''};
 '''+section('let current=', 'function network()')+section('function navigate(', "document.addEventListener('input'")+section('function full()', 'function whale()')
     common=common.replace("'86%'+svg('bat')","'—'").replace("slider('brightness','屏幕亮度','sun',10)","slider('brightness','屏幕亮度','sun',5)").replace("+(state.page>1?' · 样张':'')","").replace("放生这只","放生一只").replace("function inspect(i){","function inspect(i){focusSpecies=state.fish[i].id;")
     network=section('function network()','function clockNow()')

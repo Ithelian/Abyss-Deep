@@ -297,18 +297,19 @@ struct WhalePose {
     static constexpr float focal=348.f;
     WhalePose(float u,float age,float start,float lane,float slope){
         float p=2*u-1;
-        // A gentle arc through depth. At the closest point 96 model units
-        // project to about 220 pixels. Heading follows the path tangent.
+        // A gentle arc through depth. At the closest point 89 model units
+        // project to about 200 pixels. Heading follows the path tangent.
         float distance=155+35*p*p;
         float arc=lane<100?12:-10;
-        phase=start+1.55f*age+.17f*sinf(.72f*age);
-        drive=1-.78f*expf(-sq((u-.54f)/.105f));
+        // Routine swimming: Gough et al. 2021, 0.18 Hz. Ease into a short glide.
+        phase=start+tau*.18f*age+.055f*sinf(.55f*age);
+        drive=1-.62f*expf(-sq((u-.54f)/.106f));
         float screen=213*p+7;
         float dx=(213*distance+screen*70*p)/focal;
-        origin={screen*distance/focal,(lane-120+arc*p*p+slope*p)*distance/focal+.65f*drive*sinf(phase),-distance};
+        origin={screen*distance/focal,(lane-120+arc*p*p+slope*p)*distance/focal+.34f*drive*sinf(phase-.24f),-distance};
         float yaw=atan2f(-70*p,dx);
-        float pitch=atan2f((2*arc*p+slope)*distance/focal,dx)+.026f*drive*cosf(phase-.3f);
-        float roll=.40f+.125f*cosf(6.28f*(u-.52f))+.062f*sinf(.61f*age);
+        float pitch=atan2f((2*arc*p+slope)*distance/focal,dx)+.014f*drive*cosf(phase-.3f);
+        float roll=.33f+.17f*cosf(tau*(u-.52f))+.035f*sinf(.48f*age);
         float cy=cosf(yaw),sy=sinf(yaw),cp=cosf(pitch),sp=sinf(pitch);
         forward={cy*cp,sp,sy*cp};
         V3 belly{-cy*sp,cp,-sy*sp}, flank{-sy,0,cy};
@@ -324,16 +325,16 @@ struct WhalePose {
     template<bool fast=false> V3 flex(V3 v)const{
         if(v.x>=5)return v;
         float a=sat((5-v.x)/42);
-        float bend=phase-1.65f*a;
-        v.y+=drive*8.4f*a*a*(fast?rsin(bend):sinf(bend));
-        v.x+=drive*drive*1.25f*a*a*sq(fast?rsin(bend-.24f):sinf(bend-.24f));
+        float bend=phase-1.8f*a;
+        v.y+=drive*7.35f*a*a*(.46f+.54f*a)*(fast?rsin(bend):sinf(bend));
+        v.x+=drive*drive*1.16f*a*a*a*sq(fast?rsin(bend-.24f):sinf(bend-.24f));
         return v;
     }
     V3 fluke(float aft,float span,float camber=0.f)const{
-        float beat=phase-1.65f, pitch=drive*(.33f*cosf(beat)+.18f*sinf(beat));
-        float tip=fabsf(span)/17;
+        float beat=phase-1.8f, pitch=drive*(-.35f*cosf(beat)+.14f*sinf(beat));
+        float tip=fabsf(span)/10.6f;
         float twist=pitch*(1-.32f*tip);
-        return flex({-37,0,0})+V3{-aft*cosf(twist),aft*sinf(twist)+camber+tip*tip*(1.28f-1.95f*drive*cosf(beat)),span};
+        return flex({-37,0,0})+V3{-aft*cosf(twist),aft*sinf(twist)+camber+tip*tip*(.53f-.92f*drive*cosf(beat)),span};
     }
 };
 // Cubic loft of elliptical sections. The coordinates are x, center height,
@@ -341,10 +342,10 @@ struct WhalePose {
 struct Station { float x,y,h,w; };
 Station hull(float x){
     constexpr Station keys[]={
-        {-37,0,1.45f,1.56f},{-32,-.1f,2.25f,1.84f},{-24,-.55f,4.1f,2.9f},
-        {-15,-.9f,6.7f,5.15f},{-5,-.91f,9.05f,7.7f},{7,-.74f,10.6f,9.1f},
-        {17,-1,10.85f,9.0f},{25,-1.65f,9.75f,8.25f},{33,-2.1f,7.4f,7.15f},
-        {39,-2.55f,5.25f,5.4f},{43,-2.88f,3.14f,3.25f},{44.6f,-3,1.61f,1.65f},{45,-3,0,0}
+        {-37,0,1.05f,1.2f},{-32,-.1f,1.85f,1.5f},{-24,-.43f,3.16f,2.65f},
+        {-15,-.71f,4.92f,4.47f},{-5,-.8f,6.52f,5.9f},{7,-.73f,7.57f,6.85f},
+        {17,-.88f,7.68f,6.98f},{25,-1.21f,6.72f,6.39f},{33,-1.6f,5.08f,5.74f},
+        {39,-1.89f,3.78f,4.9f},{43,-2.0f,2.5f,3.71f},{44.6f,-2.0f,1.23f,2.12f},{45,-2,0,0}
     };
     constexpr int last=sizeof(keys)/sizeof(keys[0])-1;
     int i=0;
@@ -395,9 +396,9 @@ struct Body {
     struct Fin {
         float length,chord,x,y,z;
         static Fin node(float v,float sign){
-            float w=3.62f*sqrtf(sat(1-v*v))*(1-.32f*v);
-            float ridge=sign<0?.5f*sq(sinf(9*tau*.5f*v)):0;
-            return {v*31,sign*(w+ridge*(1-v)),-3*v*v,2.8f*sinf(v*tau*.5f),2*v*v};
+            // Smooth, tapered blue-whale flipper. Span ~13% of 89.1-unit body.
+            float w=1.98f*sqrtf(sat(1-v*v))*(1-.60f*v);
+            return {v*11.65f,sign*w,-.32f*v*v,.61f*sinf(v*tau*.5f),.28f*v*v};
         }
     } edge[2][41], vein[30], speck[8];
     Station ring[49];
@@ -448,11 +449,11 @@ void whale(gfx::Canvas& canvas,float u,float age,float start,float lane,float sl
     // Right pectoral only. The far (left) fin would show through the luminous outline.
     auto rightPectoral=[&](){
         constexpr float f=1.f;
-        float trim=.52f*rsin(.64f*age+.5f)+.19f*rsin(phase-.43f);
-        float dip=.51f+.15f*trim-.05f*f;
-        V3 root{12.5f,3.4f,7.9f*f};
-        V3 along{-.75f,.66f*rsin(dip),.66f*f*rcos(dip)};
-        V3 chord{.34f,.92f,-.12f*f};
+        float trim=.44f*rsin(.41f*age+.5f)+.075f*rsin(phase-.43f);
+        float dip=.37f+.22f*trim;
+        V3 root{15.7f,2.45f,6.15f*f};
+        V3 along{-.72f,.694f*rsin(dip),.694f*f*rcos(dip)};
+        V3 chord{.31f,.94f,-.06f*f};
         auto fin=[&](const Body::Fin& node){
             return q.project(root+along*node.length+chord*node.chord+V3{node.x,node.y,f*node.z});
         };
@@ -468,7 +469,7 @@ void whale(gfx::Canvas& canvas,float u,float age,float start,float lane,float sl
             Pen line=k?pearl:blue;
             outline(line,body.edge[k],40,.37f,1.f,.16f);
         }
-        outline(deep,body.vein,29,.04f,.48f,0);
+        outline(deep,body.vein,29,.025f,.22f,0);
         for(auto& node:body.speck)pearl.point(fin(node),.48f);
     };
     // Project 49 elliptical rings. The two silhouette generators are the
@@ -486,18 +487,18 @@ void whale(gfx::Canvas& canvas,float u,float age,float start,float lane,float sl
         auto section=[&](float angle){return q.project(axis+V3{0,h.h*rsin(angle),h.w*rcos(angle)});};
         P top=section(r+tau*.5f),bottom=section(r);
         if(i==6)backA=top;
-        if(i==10)backB=top;
+        if(i==9)backB=top;
         if(i){
             float flick=body.flick[i];
-            blue.segment(upper,top,(i>6&&i<=10?.035f:1.02f)*flick);
+            blue.segment(upper,top,(i>6&&i<=9?.035f:1.02f)*flick);
             pearl.segment(lower,bottom,(i<17?.59f:i>19&&i<26?.31f:.79f)*flick);
         }
         upper=top;lower=bottom;
     }
     auto dorsal=[&](float x,float y){return q.project(q.flex<true>({x,y,0}));};
-    P peak=dorsal(-24,-10.1f);
-    P d0=dorsal(-21.2f,-5.6f),d1=dorsal(-21.4f,-8.1f);
-    P d2=dorsal(-19.9f,-10.2f),d3=dorsal(-19.2f,-8.2f);
+    P peak=dorsal(-23.5f,-5.17f);
+    P d0=dorsal(-22.1f,-3.85f),d1=dorsal(-22.4f,-4.37f);
+    P d2=dorsal(-21.75f,-5.17f),d3=dorsal(-20.25f,-4.69f);
     blue.line(14,.77f,1,[&](float v){return bez(backA,d0,d1,peak,v);});
     blue.line(16,1,.97f,[&](float v){return bez(peak,d2,d3,backB,v);});
     // Both blades use the same attachment. Heave and pitch are in quadrature,
@@ -506,11 +507,11 @@ void whale(gfx::Canvas& canvas,float u,float age,float start,float lane,float sl
     auto fluke=[&](float aft,float span,float camber=0.f){return q.fluke(aft,span,camber);};
     for(int side=-1;side<=1;side+=2){
         float f=side;
-        V3 root=fluke(0,1.1f*f,1.18f*f), tip=fluke(15.6f,17*f), notch=fluke(7.1f,0);
+        V3 root=fluke(0,.73f*f,.78f*f), tip=fluke(10.25f,10.6f*f), notch=fluke(7.1f,0);
         Pen edge=side>0?pearl:blue;
-        curve(edge,root,fluke(2,8*f,-1),fluke(8,15*f,-1),tip,.69f,.98f);
-        curve(edge,tip,fluke(10.7f,11*f),fluke(5.2f,3*f,.4f),notch,.96f,.59f);
-        curve(deep,base,fluke(5,5*f),fluke(6,10*f),tip,.11f,.39f);
+        curve(edge,root,fluke(1.9f,4.9f*f,-.53f),fluke(5.9f,9.6f*f,-.5f),tip,.69f,.98f);
+        curve(edge,tip,fluke(8.1f,7.1f*f),fluke(8.7f,1.4f*f,.2f),notch,.96f,.59f);
+        curve(deep,base,fluke(4,3*f),fluke(5,7*f),tip,.11f,.39f);
     }
     // Lower jaw, throat pleats and eye stay attached to the rotating skin.
     auto stroke=[&](Pen pen,const V3* nodes,int n,float from,float to){
@@ -825,7 +826,9 @@ void Tank::begin_abyss(int preview,const TankSave* saved){
     garden_=false; gardenLight_=0; init_water();
     preview_=(preview>=0 && preview<=INSPECTIONS)?preview:-1;
     visit_=Passage{};
-    visit_.wait=rnd(35,65);
+    serial_=0;lastEvent_=None;shoalAge_=bloomAge_=-1;
+    leftUs_=int64_t(interval_)*1000000;
+    (void)rng_next();
     if(preview_==0){for(int i=0;i<GRID_COUNT;i++)add_fish(newSpecies[gridScene[i]-1]);}
     else if(preview_==sceneFor(SP_WHALE))call_whale();
     else if(preview_>0)add_fish(newSpecies[preview_-1]);
@@ -841,11 +844,82 @@ void Tank::begin_abyss(int preview,const TankSave* saved){
     }
 }
 
+void Tank::configure_events(bool enabled,int seconds){
+    if(seconds<1 || seconds>maxInterval)return;
+    if(enabled!=automatic_ || seconds!=interval_)leftUs_=int64_t(seconds)*1000000;
+    automatic_=enabled;interval_=seconds;
+}
+
+Tank::Encounter Tank::trigger_event(bool automatic){
+    if(preview_>=0 || (automatic&&!automatic_))return None;
+    // An animal in transit must not be teleported back to the left edge.
+    // The other two effects can overlap the whale and renew independently.
+    Encounter options[3];int n=0;
+    for(int i=Whale;i<=Bloom;i++)
+        if(event_age(i)<0 && i!=lastEvent_)options[n++]=Encounter(i);
+    if(!n)for(int i=Whale;i<=Bloom;i++)
+        if(event_age(i)<0)options[n++]=Encounter(i);
+    if(!n)options[n++]=(lastEvent_==Shoal?Bloom:Shoal);
+    uint32_t x=eventSeed_;
+    x^=x<<13;x^=x>>17;x^=x<<5;
+    eventSeed_=x;
+    lastEvent_=options[x%n];
+    if(lastEvent_==Whale)call_whale();
+    if(lastEvent_==Shoal)shoalAge_=0;
+    if(lastEvent_==Bloom)bloomAge_=0;
+    ++serial_;
+    return lastEvent_;
+}
+
+// Small, distant photophores pass behind the residents. No fish slots or food.
+void Tank::paint_encounters(gfx::Canvas& c){
+    if(shoalAge_>=0){
+        float t=shoalAge_,u=t/9.f;
+        Pen cyan{c,{66,222,235}},silver{c,{157,220,255}};
+        for(int i=0;i<19;i++){
+            float a=2.4f*i, z=.5f+.5f*rsin(a+1);
+            float x=333-442*u+51*rsin(a)+9*rcos(t*.93f+a);
+            if(x< -3 || x>243)continue;
+            float y=94+31*rsin(a*.78f)+22*rsin(x*.021f+.57f*t)+3*rsin(t*2+a);
+            float k=(.45f+.59f*z)*(.8f+.2f*rsin(4*t+a));
+            silver.point({x,y},1.36f*k);
+            cyan.point({x+2*z,y-1.1f},.62f*k);
+            silver.point({x+2*z,y+1.1f},.49f*k);
+            for(int j=1;j<=5;j++){
+                float q=float(j)/5;
+                P p{x+q*(5+6*z),y+q*q*1.9f*rsin(10*t+a)+q*2*rcos(a)};
+                cyan.point(p,k*(1-.62f*q));
+                if(j==5 && z>.55f){
+                    cyan.point(p+P{1.6f,-1.3f},k*.49f);
+                    cyan.point(p+P{1.6f,1.3f},k*.41f);
+                }
+            }
+        }
+    }
+    if(bloomAge_>=0){
+        float t=bloomAge_;
+        Pen cyan{c,{65,255,210}},lilac{c,{127,150,255}};
+        uint32_t seed=0xb1ae2987u;
+        for(int i=0;i<170;i++){
+            seed=1664525u*seed+1013904223u;
+            float a=i*2.39996f, r=10+float(seed>>24)*.59f;
+            float pulse=sat(1-fabsf(t-.033f*r-1.12f-.24f*rsin(a)));
+            if(pulse<=0)continue;
+            float b=a+.043f*t;
+            P p{98+r*rcos(b),137+.72f*r*rsin(b)-2*t};
+            float k=pulse*pulse*(.62f+.92f*sq(rsin(a*7)));
+            (i%3?cyan:lilac).point(p,k);
+            cyan.point(p+P{1.1f,1.f},.4f*k);
+            lilac.point(p+P{-1.f,1.f},.25f*k);
+        }
+    }
+}
+
 bool Tank::call_whale(){
     if((preview_>=0 && preview_!=sceneFor(SP_WHALE)) || whale_active())return false;
     auto& w=visit_;
     w.age=0; shedIn_=0;
-    w.duration=rnd(16,18);
+    w.duration=rnd(16.5f,18.5f);
     w.phase=rnd(0,tau);
     w.slope=rnd(-11,11);
     if(preview_>0){w.lane=116;return true;}
@@ -960,9 +1034,9 @@ void Tank::step_current(float dt){
     if(whale_active() && (shedIn_-=dt)<=0){
         const auto& w=visit_;
         WhalePose q(w.age/w.duration,w.age,w.phase,w.lane,w.slope);
-        float speed=cosf(q.phase-1.65f);
+        float speed=cosf(q.phase-1.8f);
         for(int s=-1;s<=1;s+=2){
-            P tip=q.project(q.fluke(15.6f,17.f*s));
+            P tip=q.project(q.fluke(10.25f,10.6f*s));
             if(tip.x< -12 || tip.x>262)continue;
             float strength=(.35f+.65f*fabsf(speed))*q.drive;
             eddies_[nextEddy_]={tip.x,tip.y,0,s*strength};
@@ -1098,12 +1172,19 @@ void Tank::draw_current(gfx::Canvas& c){
 void Tank::step_abyss(float dt){
     if(preview_<0 || preview_==sceneFor(SP_WHALE)){
         auto& w=visit_;
-        if(w.age<0){
-            w.wait-=dt;
-            if(w.wait<=0)call_whale();
-        }else if((w.age+=dt)>=w.duration){
-            w.age=-1;
-            w.wait=preview_>0?1.5f:rnd(90,180);
+        if(w.age>=0 && (w.age+=dt)>=w.duration){
+            w.age=-1; w.wait=1.5f;
+        }else if(preview_>0 && w.age<0 && (w.wait-=dt)<=0)call_whale();
+        if(preview_<0){
+            if(shoalAge_>=0 && (shoalAge_+=dt)>=9)shoalAge_=-1;
+            if(bloomAge_>=0 && (bloomAge_+=dt)>=8)bloomAge_=-1;
+            if(automatic_){
+                leftUs_-=int64_t(dt*1000000.f+.5f);
+                if(leftUs_<=0){
+                    leftUs_+=int64_t(interval_)*1000000;
+                    trigger_event(true);
+                }
+            }
         }
     }
     waterVx_*=expf(-2.2f*dt);
@@ -1358,6 +1439,7 @@ void Tank::draw_abyss(gfx::Canvas& c){
     gfx::fill(c,0);
     float t=t_;
     if(preview_<0 || preview_==sceneFor(SP_WHALE))draw_current(c);
+    if(preview_<0)paint_encounters(c);
     if(whale_active()){
         const auto& w=visit_;
         whale(c,w.age/w.duration,w.age,w.phase,w.lane,w.slope,fish_n_);
